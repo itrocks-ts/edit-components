@@ -3,12 +3,37 @@ import { build }          from '@itrocks/build/build.js'
 import { TableEdit }      from '@itrocks/table/edit.js'
 import { tableByElement } from '@itrocks/table/table.js'
 
-const controlSelector   = 'input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])'
-const partialSelections = new WeakMap<HTMLTableElement, Set<HTMLInputElement>>()
-const rowCheckbox       = '.row-selection > input[type=checkbox]'
-const rowCheckboxes     = `:scope > tr > ${rowCheckbox}`
-const selection         = rowCheckboxes + ':checked'
-const tableSelector     = 'table.component-table[data-row-token]'
+type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+
+const controlSelector    = 'input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])'
+const initialValues      = new WeakMap<Field, string>()
+const partialSelections  = new WeakMap<HTMLTableElement, Set<HTMLInputElement>>()
+const rowCheckbox        = '.row-selection > input[type=checkbox]'
+const rowCheckboxes      = `:scope > tr > ${rowCheckbox}`
+const rowIdentifier      = ':scope > .row-selection > input[type=hidden]'
+const selection          = rowCheckboxes + ':checked'
+const tableSelector      = 'table.component-table[data-row-token]'
+const valueFieldSelector = `:is(${controlSelector}):not([data-form-action])`
+
+function fieldValue(field: Field)
+{
+	if (
+		(field instanceof HTMLInputElement)
+		&& ((field.type === 'checkbox') || (field.type === 'radio'))
+		&& !field.checked
+	) {
+		return ''
+	}
+	if (field instanceof HTMLSelectElement && field.multiple) {
+		return [...field.selectedOptions].map(option => option.value).join('\n')
+	}
+	return field.value.trim()
+}
+
+function isEmptyNewRow(row: HTMLTableRowElement)
+{
+	return !row.querySelector<HTMLInputElement>(rowIdentifier)!.value && !rowHasValues(row)
+}
 
 function revealColumns(first: HTMLElement, last: HTMLElement)
 {
@@ -26,6 +51,20 @@ function revealColumns(first: HTMLElement, last: HTMLElement)
 		if (!offset) continue
 		scroll.scrollBy({ behavior: 'instant', left: offset })
 	}
+}
+
+function rowFields(row: HTMLTableRowElement)
+{
+	return row.querySelectorAll<Field>(`:scope > [data-component-control] ${valueFieldSelector}`)
+}
+
+function rowHasValues(row: HTMLTableRowElement)
+{
+	return [...rowFields(row)].some(field => {
+		if (field.validity.badInput) return true
+		const value = fieldValue(field)
+		return !!value && (value !== initialValues.get(field))
+	})
 }
 
 function setRowIndex(fragment: DocumentFragment, token: string, index: string)
@@ -55,7 +94,7 @@ function numberRows(body: HTMLTableSectionElement, inserting: boolean)
 	// Move field names into freed positions, keeping radio groups separate.
 	if (inserting) rows.reverse()
 	for (const { row, number } of rows) {
-		const id     = row.querySelector<HTMLInputElement>(':scope > .row-selection > input[type=hidden]')!
+		const id     = row.querySelector<HTMLInputElement>(rowIdentifier)!
 		const check  = row.querySelector<HTMLInputElement>(`:scope > ${rowCheckbox}`)!
 		const from   = id.name.slice(0, -2)
 		const to     = from.replace(/\d+\.$/, number + '.')
@@ -66,6 +105,20 @@ function numberRows(body: HTMLTableSectionElement, inserting: boolean)
 		check.setAttribute('aria-label', check.getAttribute('aria-label')!.replace(/\d+$/, number))
 	}
 }
+
+document.addEventListener('formdata', event => {
+	const form = event.target
+	if (!(form instanceof HTMLFormElement)) return
+	for (const table of form.querySelectorAll<HTMLTableElement>(tableSelector)) {
+		const rows = table.tBodies[0].rows
+		// Enter can submit the form while the automatically appended row is still visible.
+		for (let position = rows.length - 1; position >= 0 && isEmptyNewRow(rows[position]); position --) {
+			for (const field of rows[position].querySelectorAll('[name]')) {
+				event.formData.delete(field.getAttribute('name')!)
+			}
+		}
+	}
+}, true)
 
 build('table.component-table', () => loadCss('/@itrocks/edit-components/edit-components.css'))
 
@@ -82,7 +135,8 @@ build<HTMLTableElement>(tableSelector, table => {
 	const body         = table.tBodies[0]
 	const actions      = table.tFoot!
 	const add          = table.tHead!.querySelector<HTMLButtonElement>('[data-insert-row="first"]')!
-	const columns      = table.tHead!.querySelector<HTMLButtonElement>('.component-column-toggle > button')!
+	const append       = table.tHead!.querySelector<HTMLButtonElement>('[data-insert-row="last"]')!
+	const columns      = table.tHead!.querySelector<HTMLButtonElement>('.component-column-toggle > [aria-expanded]')!
 	const headToggle   = table.tHead!.querySelector<HTMLInputElement>('[data-toggle-rows]')!
 	const insertion    = add.parentElement!
 	const partial      = new Set<HTMLInputElement>()
@@ -105,15 +159,27 @@ build<HTMLTableElement>(tableSelector, table => {
 		if (form) form.enctype = 'multipart/form-data'
 	}
 
-	function insertRow(before: Element | null)
+	function insertRow(before: Element | null, focus = true)
 	{
 		const fragment = document.importNode(template.content, true)
 		setRowIndex(fragment, table.dataset.rowToken!, String(++ index))
-		const control  = fragment.querySelector<HTMLElement>(`[data-component-control] :is(${controlSelector})`)
+		const row = fragment.firstElementChild as HTMLTableRowElement
+		for (const field of rowFields(row)) {
+			initialValues.set(field, fieldValue(field))
+		}
 		body.insertBefore(fragment, before)
 		numberRows(body, true)
 		updateSelection()
-		control?.focus()
+		if (focus) rowFields(row)[0]?.focus()
+	}
+
+	function removeEmptyLastRow()
+	{
+		const last = body.rows[body.rows.length - 1]
+		if (!last || !isEmptyNewRow(last)) return
+		last.remove()
+		partial.delete(last.querySelector<HTMLInputElement>(rowCheckbox)!)
+		updateSelection()
 	}
 
 	function updateSelection(manual = false)
@@ -128,6 +194,9 @@ build<HTMLTableElement>(tableSelector, table => {
 			for (const checkbox of checked) partial.add(checkbox)
 		}
 
+		if (!rows) {
+			columns.ariaExpanded = 'false'
+		}
 		headToggle.checked       = count > 0 && !mixed
 		headToggle.disabled      = !rows
 		headToggle.indeterminate = mixed
@@ -149,7 +218,25 @@ build<HTMLTableElement>(tableSelector, table => {
 		updateSelection()
 	}
 
+	function updateLastRow(event: Event)
+	{
+		const field = event.target as Field
+		if (!(field instanceof HTMLElement) || !field.matches(valueFieldSelector)) return
+		const cell = field.closest(`#${CSS.escape(table.id)} > tbody > tr > [data-component-control]`)
+		const row  = cell?.parentElement
+		const last = body.rows[body.rows.length - 1]
+		if (!(row instanceof HTMLTableRowElement) || !last) return
+		initialValues.delete(field)
+		if ((row === last) && rowHasValues(last)) {
+			insertRow(null, false)
+		}
+		else if ((row === last.previousElementSibling) && !rowHasValues(row)) {
+			removeEmptyLastRow()
+		}
+	}
+
 	add.addEventListener('click', () => insertRow(body.firstElementChild))
+	append.addEventListener('click', () => insertRow(null))
 	columns.addEventListener('click', () => {
 		const expanding      = columns.ariaExpanded === 'false'
 		columns.ariaExpanded = String(expanding)
@@ -160,6 +247,10 @@ build<HTMLTableElement>(tableSelector, table => {
 		const target = event.target
 		if (!(target instanceof HTMLElement) || (target.closest('table') !== table)) return
 		const cell = target.closest('td')
+		if (target.matches('[data-insert-row="last"]')) {
+			insertRow(null)
+			return
+		}
 		if (cell?.classList.contains('row-insertion')) {
 			insertRow(cell.parentElement!.nextElementSibling)
 			return
@@ -168,6 +259,12 @@ build<HTMLTableElement>(tableSelector, table => {
 		const checkbox = cell.querySelector<HTMLInputElement>('input[type=checkbox]')
 		checkbox?.click()
 		checkbox?.focus()
+	})
+	body.addEventListener('input',     updateLastRow)
+	body.addEventListener('change',    updateLastRow)
+	table.addEventListener('focusout', event => {
+		if (event.relatedTarget instanceof Node && table.contains(event.relatedTarget)) return
+		removeEmptyLastRow()
 	})
 	body.addEventListener('change', event => {
 		const checkbox = event.target
@@ -193,7 +290,9 @@ build<HTMLTableElement>(tableSelector, table => {
 		}
 		numberRows(body, false)
 		updateSelection()
-		const focusTarget = (columns.ariaExpanded === 'true') ? add : columns
+		const focusTarget = headToggle.disabled
+			? append
+			: ((columns.ariaExpanded === 'true') ? add : columns)
 		focusTarget.focus()
 	})
 	updateSelection()

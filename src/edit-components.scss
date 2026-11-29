@@ -18,13 +18,15 @@ table.component-table[data-row-token] {
 		}
 	}
 
-	> thead > tr > .component-column-toggle {
+	> :is(thead, tbody) > tr > .component-column-toggle {
 		background: transparent;
 		block-size: 1lh;
 		border: 0;
 		inline-size: var(--column-toggle-width);
 		min-inline-size: var(--column-toggle-width);
 		padding: 0;
+
+		position: relative;
 
 		> button {
 			background: transparent;
@@ -33,13 +35,12 @@ table.component-table[data-row-token] {
 			cursor: pointer;
 			display: grid;
 			grid-template-columns: 18px 1fr;
-			inline-size: var(--column-toggle-width);
-			inset-block: 0;
-			inset-inline-end: 0;
+			inset: 0;
 			padding: 0;
+			place-items: center;
 			position: absolute;
 
-			&::after {
+			&[aria-expanded]::after {
 				align-self: center;
 				background: currentColor;
 				block-size: 12px;
@@ -53,7 +54,34 @@ table.component-table[data-row-token] {
 			&[aria-expanded=true]::after {
 				rotate: 180deg;
 			}
+
+			&[data-insert-row=last] {
+				font-size: 18px;
+				font-weight: 300;
+
+				&:hover {
+					background-color: #f4f4f4;
+				}
+
+				@media (forced-colors: none) {
+					background-image: url('../form-controls/css/plus.svg');
+					background-position: 4.5px center;
+					background-repeat: no-repeat;
+					font-size: 0;
+				}
+			}
 		}
+	}
+
+	&:has(> tbody > tr) > thead > tr > .component-column-toggle > [data-insert-row=last],
+	&:not(:has(> tbody > tr)) > thead > tr > .component-column-toggle > [aria-expanded],
+	> tbody > tr:not(:last-child) > .component-column-toggle > button {
+		display: none;
+	}
+
+	> tbody > tr > .component-column-toggle {
+		block-size: auto;
+		border: 0;
 	}
 
 	> :is(thead, tbody) > tr > .row-selection {
@@ -108,7 +136,7 @@ table.component-table[data-row-token] {
 		box-shadow: inset 0 -1px #ddd;
 	}
 
-	> tbody > tr:last-child > td:not(.row-selection) {
+	> tbody > tr:last-child > td:not(.component-column-toggle, .row-selection) {
 		border-bottom: 1px solid #ddd;
 	}
 

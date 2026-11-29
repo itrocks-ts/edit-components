@@ -71,6 +71,7 @@ export async function editComponents<T extends object>(
 	if (ancestors.includes(type)) return ''
 
 	const columns     = componentColumns(type)
+	const appendRow   = escapeHtml(tr('Add row'))
 	const insertAfter = escapeHtml(tr('Insert row after'))
 	const selectRow   = escapeHtml(tr('Select row'))
 	const rowToken    = '__itrocks_row_' + field.name.split('.').length + '__'
@@ -78,6 +79,7 @@ export async function editComponents<T extends object>(
 	const row         = async (value: MayEntity<T>, index: number | string) => {
 		const prefix = field.name + '.' + index
 		return {
+			appendRow,
 			cells:      await Promise.all(columns.map(async ({ name }) => ({
 				content: await renderControl<T>(value, name, prefix),
 				editable: true

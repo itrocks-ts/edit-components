@@ -17,9 +17,14 @@ please feel free to contact the author of this package.*
 The framework activates the editor for properties such as `@Component() crew: CrewMember[]`.
 Each column uses the same control as a regular form, selected from the property's type and decorators.
 When the form opens, rows appear in the order declared by `@Sort` on the component class.
+Click **+** at the bottom right to append a row. For an empty table, **+** appears in the heading.
+Entering a value in the last row adds a new row and keeps the cursor in the current field.
+Clearing the penultimate row or leaving the table removes the last row if it is new and empty.
+A new row counts as empty until you enter a value. Untouched defaults, such as a sort order of zero, are ignored.
+
 Open the row actions with the arrow at the right edge of the table. Use the arrow again to hide them.
-Click a cell in the insertion column to add a row below it. Click the column heading to add a row at the top,
-including when the table is empty. Select rows to show **Delete**. Save the parent form to apply the changes.
+Click a cell in the insertion column to add a row below it. Click the column heading to add a row at the top.
+Select rows to show **Delete**. Save the parent form to apply the changes.
 Click the field label to focus the first editable field in the table and select its text, where applicable.
 Click the selection column header or the arrow below it to select all rows,
 clear the selection or restore the last partial selection.

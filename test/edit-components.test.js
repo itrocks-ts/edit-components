@@ -32,6 +32,8 @@ test('renders one-based sorted rows with editable fields, row ids and an empty r
 	assert.match(html, /type="button" data-remove-rows="Delete %count% rows" inert>Delete 1 row<\/button>/)
 	assert.match(html, /data-insert-row="after" aria-label="Insert row after"/)
 	assert.equal((html.match(/data-insert-row="after"/g) ?? []).length, rows.length + 1)
+	assert.equal((html.match(/<td class="component-column-toggle">\s*<button[^>]*data-insert-row="last"/g) ?? []).length,
+		rows.length + 1)
 	assert.match(html, /name="lines\.1\.id" value="12"/)
 	assert.match(html, /name="lines\.2\.id" value="14"/)
 	assert.match(html, /name="lines\.1\.label"[^>]*value="First"/)
@@ -46,6 +48,8 @@ test('renders columns and an add button for an empty collection', async () => {
 	const html = await editComponents([], Row, { id: 'lines', name: 'lines' })
 	assert.match(html, /<th scope="col">Label<\/th>/i)
 	assert.match(html, /<button type="button" data-insert-row="first" aria-label="Insert first row"/)
+	assert.match(html,
+		/<th class="component-column-toggle"[^>]*>[^]*?data-insert-row="last" aria-label="Insert first row"/)
 	assert.doesNotMatch(html, /<label|aria-labelledby|name="lines\.1\./)
 })
 
