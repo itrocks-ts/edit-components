@@ -18,9 +18,12 @@ The framework activates the editor for properties such as `@Component() crew: Cr
 Each column uses the same control as a regular form, selected from the property's type and decorators.
 When the form opens, rows appear in the order declared by `@Sort` on the component class.
 Click **+** at the bottom right to append a row. For an empty table, **+** appears in the heading.
-Entering a value in the last row adds a new row and keeps the cursor in the current field.
-Clearing the penultimate row or leaving the table removes the last row if it is new and empty.
-A new row counts as empty until you enter a value. Untouched defaults, such as a sort order of zero, are ignored.
+The button is hidden while the row actions are open or while the last new row has only default values.
+Focusing or changing a field in the last row appends another row as soon as a field differs from its default.
+The cursor stays in the current field.
+Restoring the defaults in the penultimate row or leaving the table removes the last row if it is new
+and all its fields match their defaults. This includes nonempty defaults such as a sort order of zero
+and both the label and ID of an object reference.
 
 Open the row actions with the arrow at the right edge of the table. Use the arrow again to hide them.
 Click a cell in the insertion column to add a row below it. Click the column heading to add a row at the top.
@@ -48,3 +51,9 @@ form to add a further level under a new row.
 The callback renders each value using the application’s normal output rules.
 
 See [dependency wiring](docs/dependencies.md) for browser activation and replacement.
+
+## Standalone plugins
+
+To compose an editor in a browser application, start with the
+[standalone plugin guide](docs/browser-plugins.md). It includes the local demo, the dependency graph and
+the markup and options required by each plugin.

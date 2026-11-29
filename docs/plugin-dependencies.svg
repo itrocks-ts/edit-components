@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420"
+	role="img" aria-labelledby="title description">
+	<title id="title">Table plugin dependencies</title>
+	<desc id="description">
+		ComponentControls uses TableEdit. DeleteRows uses RowSelection and DynamicRows.
+		AppendRow calls DynamicRows through a callback. AutomaticLastRow and InsertRow use DynamicRows.
+		TableEdit, AdditionalColumns, RowSelection and DynamicRows use Table.
+		DynamicRows takes optional naming callbacks from RowNames.
+	</desc>
+	<defs>
+		<marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+			<path d="M1 1l5 3-5 3" fill="none" stroke="#a3adba" stroke-linecap="round" stroke-linejoin="round"/>
+		</marker>
+		<marker id="callback-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+			<path d="M1 1l5 3-5 3" fill="none" stroke="#c0b5f2" stroke-linecap="round" stroke-linejoin="round"/>
+		</marker>
+	</defs>
+
+	<rect x="0.5" y="0.5" width="899" height="419" rx="16" fill="#292b30" stroke="#41454e"/>
+
+	<g fill="none" stroke="#a3adba" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"
+		marker-end="url(#arrow)">
+		<path d="M102 142V187"/>
+		<path d="M407 142V187"/>
+		<path d="M459 142V151Q459 160 468 160H567Q576 160 576 169V187"/>
+		<path d="M590 142V187"/>
+		<path d="M832 142V165Q832 174 823 174H685Q676 174 676 183V187"/>
+		<path d="M102 234V240Q102 249 111 249H237Q246 249 246 258V289"/>
+		<path d="M267 234V289"/>
+		<path d="M437 234V247Q437 256 428 256H304Q295 256 295 265V289"/>
+		<path d="M602 234V262Q602 271 593 271H327Q318 271 318 280V289"/>
+	</g>
+	<g fill="none" stroke="#c0b5f2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+		marker-end="url(#callback-arrow)">
+		<path d="M730 65V146Q730 155 721 155H640Q631 155 631 164V187"/>
+		<path d="M662 234V352" stroke-dasharray="2 5"/>
+	</g>
+
+	<g fill="#191b20" stroke="#444956">
+		<rect x="662" y="19" width="136" height="46" rx="13"/>
+		<rect x="19" y="96" width="166" height="46" rx="13"/>
+		<rect x="357" y="96" width="136" height="46" rx="13"/>
+		<rect x="507" y="96" width="166" height="46" rx="13"/>
+		<rect x="784" y="96" width="97" height="46" rx="13"/>
+		<rect x="40" y="188" width="124" height="46" rx="13"/>
+		<rect x="181" y="188" width="172" height="46" rx="13"/>
+		<rect x="368" y="188" width="138" height="46" rx="13"/>
+		<rect x="586" y="353" width="152" height="46" rx="13"/>
+	</g>
+	<g fill="#212c3b" stroke="#63718a">
+		<rect x="555" y="188" width="157" height="46" rx="13"/>
+		<rect x="226" y="290" width="114" height="46" rx="13"/>
+	</g>
+	<g fill="#242036">
+		<rect x="690" y="96" width="80" height="26" rx="13"/>
+		<rect x="586" y="290" width="152" height="26" rx="13"/>
+	</g>
+
+	<g fill="#f2f5fa" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15"
+		font-weight="650" text-anchor="middle" dominant-baseline="middle">
+		<text x="730" y="43">AppendRow</text>
+		<text x="102" y="120">ComponentControls</text>
+		<text x="425" y="120">DeleteRows</text>
+		<text x="590" y="120">AutomaticLastRow</text>
+		<text x="832.5" y="120">InsertRow</text>
+		<text x="102" y="212">TableEdit</text>
+		<text x="267" y="212">AdditionalColumns</text>
+		<text x="437" y="212">RowSelection</text>
+		<text x="633.5" y="212">DynamicRows</text>
+		<text x="283" y="314">Table</text>
+		<text x="662" y="377">RowNames</text>
+	</g>
+	<g fill="#e4ddff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13"
+		font-weight="650" text-anchor="middle" dominant-baseline="middle">
+		<text x="730" y="110">callback</text>
+		<text x="662" y="304">naming callbacks</text>
+	</g>
+</svg>

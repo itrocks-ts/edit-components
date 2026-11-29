@@ -51,7 +51,9 @@
 		"/*.d.ts",
 		"/*.js",
 		"cjs",
+		"docs/browser-plugins.md",
 		"docs/dependencies.md",
+		"docs/plugin-dependencies.svg",
 		"edit-components.css",
 		"selection-arrow.svg",
 		"!*.map"
