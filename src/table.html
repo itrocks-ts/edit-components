@@ -8,19 +8,20 @@
 			<th scope="col">{caption}</th>
 			<!--end-->
 			<!--insertFirst?-->
-			<th class="row-insertion" scope="col">
+			<th class="row-insertion" data-additional-column scope="col">
 				<button type="button" data-insert-row="first" aria-label="{insertFirst}" title="{insertFirst}">+</button>
 			</th>
 			<!--end-->
 			<!--selectRow?-->
-			<th class="row-selection" scope="col" aria-label="{selectRow}">
+			<th class="row-selection" data-additional-column scope="col" aria-label="{selectRow}">
 				<input type="checkbox" data-toggle-rows data-form-action
 					aria-label="{selectRows}" title="{selectRows}" disabled>
 			</th>
 			<!--end-->
 			<!--rowToken?-->
 			<th class="component-column-toggle" scope="col">
-				<button type="button" aria-expanded="false" aria-label="{rowActions}" title="{rowActions}"></button>
+				<button type="button" aria-expanded="false"
+					aria-label="{rowActions}" title="{rowActions}"></button>
 				<button type="button" data-insert-row="last" aria-label="{insertFirst}" title="{insertFirst}">+</button>
 			</th>
 			<!--end-->
@@ -37,7 +38,7 @@
 			<td colspan="{removeSpan}">
 				<button type="button" data-remove-rows="{removeRows}" inert>{removeRow}</button>
 			</td>
-			<td class="row-selection">
+			<td class="row-selection" data-additional-column>
 				<button type="button" id="{id}-toggle-rows" data-toggle-rows aria-label="{selectRows}" title="{selectRows}"
 					aria-pressed="false" disabled></button>
 			</td>

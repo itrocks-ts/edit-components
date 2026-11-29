@@ -1,0 +1,29 @@
+table.component-table:not([data-component-output]) {
+	> :is(thead, tbody) > tr > .component-column-toggle > button[data-insert-row=last] {
+		font-size: 18px;
+		font-weight: 300;
+		grid-template-columns: 1fr;
+		// Use the insertion column's width between its two 1px borders.
+		padding-inline-end: calc(100% - var(--row-insertion-width) + 2px);
+
+		@media (forced-colors: none) {
+			background-image: url('../form-controls/css/plus.svg');
+			background-origin: content-box;
+			background-position: center;
+			background-repeat: no-repeat;
+			font-size: 0;
+		}
+	}
+
+	> :is(thead, tbody) > tr > .component-column-toggle:has(> button[data-insert-row=last]:hover) {
+		background-color: #f4f4f4;
+	}
+
+	&:has(> tbody > tr) > thead > tr > .component-column-toggle > [data-insert-row=last],
+	> tbody > tr:not(:last-child) > .component-column-toggle > [data-insert-row=last],
+	> tbody > tr[data-default-row] > .component-column-toggle > [data-insert-row=last],
+	&:has(> thead > tr > .component-column-toggle > [aria-expanded=true])
+		> tbody > tr > .component-column-toggle > [data-insert-row=last] {
+		display: none;
+	}
+}

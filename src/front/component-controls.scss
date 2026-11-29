@@ -1,0 +1,40 @@
+table.component-table {
+	> tbody > tr > td[data-component-control] {
+		cursor: text;
+
+		&:focus-within {
+			outline: auto 1px;
+			outline-offset: -1px;
+		}
+
+		> input:not([type=checkbox], [type=radio], [type=file], [type=hidden]) {
+			box-sizing: border-box;
+			field-sizing: content;
+			max-inline-size: 100cqi;
+			min-inline-size: 1.5em;
+		}
+
+		> :is(input, select, textarea) {
+			background: transparent;
+			border: 0;
+			border-radius: 0;
+			line-height: normal;
+
+			&:focus {
+				outline: none;
+			}
+		}
+
+		> :is(select, textarea) {
+			box-sizing: border-box;
+			field-sizing: content;
+			min-width: clamp(3.25em, 8.5vw, 7em);
+			width: 100%;
+
+			@media (max-width: 37.5em) {
+				contain: inline-size;
+				min-width: min(12vw, 4.5em);
+			}
+		}
+	}
+}

@@ -1,0 +1,71 @@
+table.component-table:not([data-component-output]) {
+	--row-insertion-padding: 5px;
+	--row-insertion-width: calc(18px + 2 * var(--row-insertion-padding));
+
+	> :is(thead, tbody) > tr > .row-insertion {
+		border-inline-end: 1px solid #ddd;
+	}
+
+	> thead > tr > .row-insertion {
+		border-start-end-radius: 3px;
+	}
+
+	&:not(:has(> tbody > tr)) > thead > tr > .row-insertion,
+	> tbody > tr:last-child > .row-insertion {
+		border-end-end-radius: var(--row-end-radius, 3px);
+	}
+}
+
+table.component-table > :is(thead, tbody) > tr > .row-insertion {
+	box-sizing: border-box;
+	inline-size: var(--row-insertion-width);
+	position: relative;
+
+	cursor: pointer;
+
+	&:is(:hover, :has(> button:focus-visible)) {
+		background-color: #f4f4f4;
+
+		&:has(> [data-insert-row=first]) {
+			background-color: #eee;
+		}
+	}
+
+	> button {
+		align-items: center;
+		background: transparent;
+		border: 0;
+		border-radius: 0;
+		color: inherit;
+		cursor: pointer;
+		display: flex;
+		font-size: 18px;
+		font-weight: 300;
+		inset: 0;
+		justify-content: center;
+		line-height: inherit;
+		padding: 2px var(--row-insertion-padding);
+		position: absolute;
+
+		@media (forced-colors: none) {
+			background: transparent url('../form-controls/css/plus.svg') center no-repeat;
+			font-size: 0;
+		}
+
+		&:focus-visible {
+			outline-offset: -1px;
+		}
+	}
+}
+
+table.component-table > thead > tr > .row-insertion {
+	min-inline-size: var(--row-insertion-width);
+}
+
+table.component-table:not([data-component-output]) {
+	> :is(thead, tbody) > tr > .row-insertion:has(> [data-insert-row]:is(:hover, :focus-visible)),
+	> :is(thead, tbody) > tr > :is(th, td):has(~ :is(th, td) > [data-insert-row]:is(:hover, :focus-visible)) {
+		--row-end-radius: 0px;
+		border-bottom-color: #666;
+	}
+}

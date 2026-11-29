@@ -1,0 +1,80 @@
+table.component-table:not([data-component-output]) {
+	--column-toggle-width: 44px;
+
+	> :is(thead, tbody) > tr > .component-column-toggle {
+		background: transparent;
+		block-size: 1lh;
+		border: 0;
+		inline-size: var(--column-toggle-width);
+		min-inline-size: var(--column-toggle-width);
+		padding: 0;
+
+		position: relative;
+
+		> button {
+			background: transparent;
+			border: 0;
+			color: #666;
+			cursor: pointer;
+			display: grid;
+			grid-template-columns: 18px 1fr;
+			inset: 0;
+			padding: 0;
+			place-items: center;
+			position: absolute;
+
+			&[aria-expanded] {
+				block-size: 100%;
+				inset-block-end: auto;
+				z-index: 1;
+			}
+
+			&[aria-expanded]::after {
+				align-self: center;
+				background: currentColor;
+				block-size: 12px;
+				clip-path: polygon(0 0, 100% 50%, 0 100%);
+				content: '';
+				grid-area: 1 / 1;
+				inline-size: 8px;
+				justify-self: center;
+			}
+
+			&[aria-expanded=true]::after {
+				rotate: 180deg;
+			}
+		}
+	}
+
+	&:not(:has(> tbody > tr)) > thead > tr > .component-column-toggle > [aria-expanded] {
+		display: none;
+	}
+
+	> tbody > tr > .component-column-toggle {
+		block-size: auto;
+		border: 0;
+	}
+
+	&:has(> thead > tr > .component-column-toggle > [aria-expanded=false]) {
+		> :is(thead, tbody, tfoot) > tr > [data-additional-column] {
+			display: none;
+		}
+
+		> :is(thead, tbody) > tr > :has(+ [data-additional-column]) {
+			border-inline-end: 1px solid #ddd;
+		}
+
+		> thead > tr > :has(+ [data-additional-column]) {
+			border-start-end-radius: 4px;
+		}
+
+		&:not(:has(> tbody > tr)) > thead > tr > :has(+ [data-additional-column]),
+		> tbody > tr:last-child > :has(+ [data-additional-column]) {
+			border-end-end-radius: var(--row-end-radius, 4px);
+		}
+
+		> tfoot > tr:has(> [data-additional-column]) > :first-child {
+			padding-inline-end: var(--column-toggle-width);
+		}
+	}
+}

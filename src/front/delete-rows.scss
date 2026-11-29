@@ -1,0 +1,15 @@
+table.component-table:not([data-component-output]) > .component-actions > tr > td > [data-remove-rows] {
+	border-radius: 4px;
+	cursor: pointer;
+	line-height: 16px;
+	padding-inline: 4px 8px;
+	text-decoration: underline dotted;
+
+	&[inert] {
+		visibility: hidden;
+	}
+
+	&:hover {
+		text-decoration-style: solid;
+	}
+}

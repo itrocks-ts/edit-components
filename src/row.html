@@ -4,12 +4,12 @@
 	<td data-if="{editable}" class="form-control" data-component-control data-end>{content}</td>
 	<!--end-->
 	<!--insertAfter?-->
-	<td class="row-insertion">
+	<td class="row-insertion" data-additional-column>
 		<button type="button" data-insert-row="after" aria-label="{insertAfter}" title="{insertAfter}">+</button>
 	</td>
 	<!--end-->
 	<!--selectRow?-->
-	<td class="row-selection">
+	<td class="row-selection" data-additional-column>
 		<input type="checkbox" data-form-action aria-label="{selectRow}">
 		<input type="hidden" name="{prefix}.id" value="{identifier}">
 	</td>

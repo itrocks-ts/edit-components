@@ -1,7 +1,11 @@
-table.component-table[data-row-token] {
-	--column-toggle-width: 44px;
-	--selection-width: 26px;
+@use 'front/additional-columns';
+@use 'front/append-row';
+@use 'front/component-controls';
+@use 'front/delete-rows';
+@use 'front/insert-row';
+@use 'front/row-selection';
 
+table.component-table:not([data-component-output]) {
 	border: 0;
 	max-inline-size: 100%;
 	position: relative;
@@ -18,282 +22,17 @@ table.component-table[data-row-token] {
 		}
 	}
 
-	> :is(thead, tbody) > tr > .component-column-toggle {
-		background: transparent;
-		block-size: 1lh;
-		border: 0;
-		inline-size: var(--column-toggle-width);
-		min-inline-size: var(--column-toggle-width);
-		padding: 0;
-
-		position: relative;
-
-		> button {
-			background: transparent;
-			border: 0;
-			color: #666;
-			cursor: pointer;
-			display: grid;
-			grid-template-columns: 18px 1fr;
-			inset: 0;
-			padding: 0;
-			place-items: center;
-			position: absolute;
-
-			&[aria-expanded]::after {
-				align-self: center;
-				background: currentColor;
-				block-size: 12px;
-				clip-path: polygon(0 0, 100% 50%, 0 100%);
-				content: '';
-				grid-area: 1 / 1;
-				inline-size: 8px;
-				justify-self: center;
-			}
-
-			&[aria-expanded=true]::after {
-				rotate: 180deg;
-			}
-
-			&[data-insert-row=last] {
-				font-size: 18px;
-				font-weight: 300;
-
-				&:hover {
-					background-color: #f4f4f4;
-				}
-
-				@media (forced-colors: none) {
-					background-image: url('../form-controls/css/plus.svg');
-					background-position: 4.5px center;
-					background-repeat: no-repeat;
-					font-size: 0;
-				}
-			}
-		}
-	}
-
-	&:has(> tbody > tr) > thead > tr > .component-column-toggle > [data-insert-row=last],
-	&:not(:has(> tbody > tr)) > thead > tr > .component-column-toggle > [aria-expanded],
-	> tbody > tr:not(:last-child) > .component-column-toggle > button {
-		display: none;
-	}
-
-	> tbody > tr > .component-column-toggle {
-		block-size: auto;
-		border: 0;
-	}
-
-	> :is(thead, tbody) > tr > .row-selection {
-		border: 0;
-		padding: 0;
-		text-align: center;
-		vertical-align: middle;
-		width: var(--selection-width);
-
-		> input[type=checkbox] {
-			margin: 0 6px;
-			vertical-align: middle;
-
-			&:enabled {
-				cursor: pointer;
-			}
-		}
-	}
-
-	> thead > tr > .row-selection {
-		background: transparent;
-
-		&:has(> input:enabled) {
-			cursor: pointer;
-		}
-	}
-
-	> tbody > tr > .row-selection {
-		cursor: pointer;
-	}
-
 	> :is(thead, tbody) > tr > :first-child {
 		border-inline-start: 1px solid #ddd;
 	}
 
-	> :is(thead, tbody) > tr > .row-insertion {
-		border-inline-end: 1px solid #ddd;
+	> :is(thead, tbody) > tr > :is(th, td):not(.component-column-toggle, .row-selection) {
+		border-bottom: 1px solid var(--row-separator);
 	}
-
-	> thead > tr > .row-insertion {
-		border-start-end-radius: 3px;
-	}
-
-	&:not(:has(> tbody > tr)) > thead > tr,
-	> tbody > tr:last-child {
-		> .row-insertion {
-			border-end-end-radius: 3px;
-		}
-	}
-
-	&:not(:has(> tbody > tr)) > thead > tr > th:not(.row-selection, .component-column-toggle) {
-		box-shadow: inset 0 -1px #ddd;
-	}
-
-	> tbody > tr:last-child > td:not(.component-column-toggle, .row-selection) {
-		border-bottom: 1px solid #ddd;
-	}
-
-	&:has(> thead > tr > .component-column-toggle > [aria-expanded=false]) {
-		> :is(thead, tbody) > tr > :is(.row-selection, .row-insertion) {
-			display: none;
-		}
-
-		> .component-actions {
-			&:not(:has([data-remove-rows]:not([inert]))) {
-				display: none;
-			}
-
-			> tr > td:first-child {
-				// The footer spans the toggle column when the insertion column is hidden.
-				padding-inline-end: var(--column-toggle-width);
-			}
-
-			> tr > .row-selection {
-				display: none;
-			}
-		}
-
-		> :is(thead, tbody) > tr > :has(+ .row-insertion) {
-			border-inline-end: 1px solid #ddd;
-		}
-
-		> thead > tr > :has(+ .row-insertion) {
-			border-start-end-radius: 4px;
-		}
-
-		&:not(:has(> tbody > tr)) > thead > tr > :has(+ .row-insertion),
-		> tbody > tr:last-child > :has(+ .row-insertion) {
-			border-end-end-radius: 4px;
-		}
-	}
-
-	> .component-actions {
-		&:is(:hover, :has([data-remove-rows]:not([inert]))) > tr > td {
-			padding-block: 4px 2px;
-
-			> button {
-				display: inline-flex;
-			}
-		}
-
-		> tr > td {
-			line-height: 0;
-			padding: 0;
-			text-align: end;
-
-			&.row-selection {
-				text-align: center;
-			}
-
-			> button {
-				align-items: center;
-				background: transparent;
-				block-size: 24px;
-				border: 0;
-				box-sizing: border-box;
-				display: none;
-				padding-block: 0;
-				vertical-align: bottom;
-
-				&:hover {
-					background-color: #f4f4f4;
-				}
-
-				&:focus-visible {
-					outline-offset: -1px;
-				}
-			}
-
-			> [data-toggle-rows] {
-				border-radius: 4px;
-				cursor: pointer;
-				inline-size: var(--selection-width);
-				padding-inline: 0;
-
-				&::before {
-					background: #666;
-					block-size: 20px;
-					content: '';
-					inline-size: 100%;
-					mask: url('selection-arrow.svg') center / contain no-repeat;
-					scale: -1 1;
-				}
-			}
-
-			> [data-remove-rows] {
-				border-radius: 4px;
-				cursor: pointer;
-				line-height: 16px;
-				padding-inline: 4px 8px;
-				text-decoration: underline dotted;
-
-				&[inert] {
-					visibility: hidden;
-				}
-
-				&:hover {
-					text-decoration-style: solid;
-				}
-			}
-		}
-	}
-}
-
-table.component-table > :is(thead, tbody) > tr > .row-insertion {
-	--row-insertion-padding: 5px;
-
-	position: relative;
-	width: 1%;
-
-	cursor: pointer;
-
-	&:is(:hover, :has(> button:focus-visible)) {
-		background-color: #f4f4f4;
-
-		&:has(> [data-insert-row=first]) {
-			background-color: #eee;
-		}
-	}
-
-	> button {
-		align-items: center;
-		background: transparent;
-		border: 0;
-		border-radius: 0;
-		color: inherit;
-		cursor: pointer;
-		display: flex;
-		font-size: 18px;
-		font-weight: 300;
-		inset: 0;
-		justify-content: center;
-		line-height: inherit;
-		padding: 2px var(--row-insertion-padding);
-		position: absolute;
-
-		@media (forced-colors: none) {
-			background: transparent url('../form-controls/css/plus.svg') center no-repeat;
-			font-size: 0;
-		}
-
-		&:focus-visible {
-			outline-offset: -1px;
-		}
-	}
-}
-
-table.component-table > thead > tr > .row-insertion {
-	min-inline-size: calc(18px + 2 * var(--row-insertion-padding));
 }
 
 table.component-table {
+	--row-end-radius: initial;
 	--row-separator: #ddd;
 
 	border: 1px solid #ddd;
@@ -301,18 +40,6 @@ table.component-table {
 	border-radius: 4px;
 	border-spacing: 0;
 	width: fit-content;
-
-	> thead:has(> tr > .row-insertion:is(:hover, :has(> button:focus-visible))) + tbody > tr:first-child,
-	> tbody > tr:has(> .row-insertion:is(:hover, :has(> button:focus-visible))) + tr {
-		--row-separator: #666;
-	}
-
-	&:not(:has(> tbody > tr)) > thead > tr:has(> .row-insertion:is(:hover, :has(> button:focus-visible))),
-	> tbody > tr:last-child:has(> .row-insertion:is(:hover, :has(> button:focus-visible))) {
-		> :not(.row-selection) {
-			box-shadow: inset 0 -1px #666;
-		}
-	}
 
 	> thead > tr > th {
 		background: #f8f8f8;
@@ -345,64 +72,12 @@ table.component-table {
 		}
 
 		> :last-child {
-			border-end-end-radius: 3px;
+			border-end-end-radius: var(--row-end-radius, 3px);
 		}
-	}
-
-	> tbody > tr:has(> .row-selection > input:checked) > td:not(.row-insertion, .row-selection) {
-		background: #edf4ff;
 	}
 
 	> tbody > tr > td {
-		border-top: 1px solid var(--row-separator);
 		padding: 0;
-
-		&.row-insertion {
-			border-top: 0;
-
-			> button {
-				border-top: 1px solid var(--row-separator);
-			}
-		}
-
-		&[data-component-control] {
-			cursor: text;
-
-			&:focus-within {
-				outline: auto 1px;
-				outline-offset: -1px;
-			}
-
-			> input:not([type=checkbox], [type=radio], [type=file], [type=hidden]) {
-				box-sizing: border-box;
-				field-sizing: content;
-				max-inline-size: 100cqi;
-				min-inline-size: 1.5em;
-			}
-
-			> :is(input, select, textarea) {
-				background: transparent;
-				border: 0;
-				border-radius: 0;
-				line-height: normal;
-
-				&:focus {
-					outline: none;
-				}
-			}
-
-			> :is(select, textarea) {
-				box-sizing: border-box;
-				field-sizing: content;
-				min-width: clamp(3.25em, 8.5vw, 7em);
-				width: 100%;
-
-				@media (max-width: 37.5em) {
-					contain: inline-size;
-					min-width: min(12vw, 4.5em);
-				}
-			}
-		}
 	}
 
 	&[data-component-output] {
@@ -420,7 +95,7 @@ table.component-table {
 
 		> tbody > tr > td {
 			block-size: 1lh;
-			border-top-color: #fcfcfc;
+			border-top: 1px solid #fcfcfc;
 			box-sizing: content-box;
 			line-height: normal;
 			overflow-wrap: anywhere;

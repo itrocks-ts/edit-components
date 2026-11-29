@@ -1,0 +1,97 @@
+table.component-table:not([data-component-output]) {
+	--selection-width: 26px;
+
+	> :is(thead, tbody) > tr > .row-selection {
+		border: 0;
+		padding: 0;
+		text-align: center;
+		vertical-align: middle;
+		width: var(--selection-width);
+
+		> input[type=checkbox] {
+			margin: 0 6px;
+			vertical-align: middle;
+
+			&:enabled {
+				cursor: pointer;
+			}
+		}
+	}
+
+	> thead > tr > .row-selection {
+		background: transparent;
+
+		&:has(> input:enabled) {
+			cursor: pointer;
+		}
+	}
+
+	> tbody > tr > .row-selection {
+		cursor: pointer;
+	}
+
+	&:has(> thead > tr > .component-column-toggle > [aria-expanded=false]) > .component-actions:not(.has-selection) {
+		display: none;
+	}
+
+	> .component-actions {
+		&:is(:hover, .has-selection) > tr > td {
+			padding-block: 4px 2px;
+
+			> button {
+				display: inline-flex;
+			}
+		}
+
+		> tr > td {
+			line-height: 0;
+			padding: 0;
+			text-align: end;
+
+			&.row-selection {
+				text-align: center;
+			}
+
+			> button {
+				align-items: center;
+				background: transparent;
+				block-size: 24px;
+				border: 0;
+				box-sizing: border-box;
+				display: none;
+				padding-block: 0;
+				vertical-align: bottom;
+
+				&:hover {
+					background-color: #f4f4f4;
+				}
+
+				&:focus-visible {
+					outline-offset: -1px;
+				}
+			}
+
+			> [data-toggle-rows] {
+				border-radius: 4px;
+				cursor: pointer;
+				inline-size: var(--selection-width);
+				padding-inline: 0;
+
+				&::before {
+					background: #666;
+					block-size: 20px;
+					content: '';
+					inline-size: 100%;
+					mask: url('selection-arrow.svg') center / contain no-repeat;
+					scale: -1 1;
+				}
+			}
+		}
+	}
+}
+
+table.component-table {
+	> tbody > tr > td:has(~ .row-selection > input[type=checkbox]:checked) {
+		background: #edf4ff;
+	}
+}
