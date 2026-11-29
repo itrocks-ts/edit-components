@@ -1,0 +1,15 @@
+{
+	"compilerOptions": {
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"noEmit": true,
+		"paths": {
+			"@itrocks/edit-components/*": ["../src/front/*"]
+		},
+		"skipLibCheck": true,
+		"strict": true,
+		"target": "es2022",
+		"types": []
+	},
+	"include": ["demo.ts", "prism.d.ts"]
+}

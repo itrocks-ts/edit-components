@@ -1,0 +1,472 @@
+@use '../src/edit-components';
+
+:root {
+	--accent: #166553;
+	--border: #dbe4df;
+	--muted: #526560;
+	background: #eff4f0;
+	color: #193630;
+	font: 100% / 1.5 system-ui, sans-serif;
+}
+
+body {
+	margin: 0;
+}
+
+main {
+	box-sizing: border-box;
+	margin-inline: auto;
+	max-inline-size: 76rem;
+	padding: clamp(1rem, 4vw, 3.25rem);
+}
+
+h1, h2, p {
+	margin: 0;
+}
+
+h1, h2 {
+	line-height: 1.15;
+}
+
+h2 {
+	font-size: 1.25rem;
+}
+
+.intro {
+	margin-block-end: 1.75rem;
+
+	h1 {
+		font-size: clamp(2.25rem, 5.6vw, 4.5rem);
+		font-weight: 750;
+		letter-spacing: -.065em;
+	}
+}
+
+.workspace {
+	align-items: start;
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+
+	@media (max-width: 49rem) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.example {
+	display: grid;
+	gap: 1rem;
+	min-inline-size: 0;
+}
+
+.panel {
+	background: #fff;
+	border: 1px solid var(--border);
+	border-radius: 1rem;
+	box-shadow: 0 3px 12px #19363008;
+	min-inline-size: 0;
+	padding: clamp(.875rem, 2.2vw, 1.5rem);
+}
+
+.plugins {
+	--tree-branch: .6rem;
+	--tree-check-center: .95rem;
+	--tree-edge: #a4bdb1;
+	--tree-group-gap: .25rem;
+	--tree-label-padding: .45rem;
+	--tree-junction: 1.03rem;
+
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	> ul {
+		margin: .65rem -.45rem .65rem;
+	}
+
+	.tree-root,
+	#plugin-options > li:has(> ul) > label {
+		position: relative;
+
+		&::after {
+			border-inline-start: 1px solid var(--tree-edge);
+			content: '';
+			inset-block: calc(var(--tree-junction) + .5rem) 0;
+			inset-inline-start: var(--tree-check-center);
+			pointer-events: none;
+			position: absolute;
+		}
+
+		&:has(+ ul > li > label > input:checked)::after {
+			border-inline-start: 2px solid var(--accent);
+		}
+	}
+
+	.tree-root {
+		--tree-marker-size: .65rem;
+
+		align-items: center;
+		background: #dcece4;
+		border-radius: .5rem;
+		display: grid;
+		gap: .55rem;
+		grid-template-columns: 1rem 1fr;
+		padding: .4rem var(--tree-label-padding);
+
+		&::before {
+			background: var(--accent);
+			block-size: var(--tree-marker-size);
+			border-radius: .18rem;
+			content: '';
+			inline-size: var(--tree-marker-size);
+			justify-self: center;
+		}
+
+		&::after {
+			inset-block-start: calc(50% + var(--tree-marker-size) / 2);
+		}
+	}
+
+	#plugin-options > li:has(> ul) {
+		padding-block-end: var(--tree-group-gap);
+
+		> label {
+			background: #f0f5f2;
+		}
+	}
+
+	ul ul {
+		margin-inline-start: var(--tree-check-center);
+		padding-inline-start: var(--tree-branch);
+
+		> li {
+			position: relative;
+
+			&::before, &::after {
+				content: '';
+				inset-inline-start: calc(-1 * var(--tree-branch));
+				pointer-events: none;
+				position: absolute;
+				z-index: 1;
+			}
+
+			&::before {
+				block-size: var(--tree-junction);
+				border-block-end: 1px solid var(--tree-edge);
+				border-inline-start: 1px solid var(--tree-edge);
+				box-sizing: border-box;
+				inline-size: calc(var(--tree-branch) + var(--tree-label-padding));
+				inset-block-start: 0;
+			}
+
+			&:not(:last-child)::after {
+				border-inline-start: 1px solid var(--tree-edge);
+				inset-block: var(--tree-junction) 0;
+			}
+
+			// The shared stem stays highlighted as far down as the last checked child.
+			&:has(> label > input:checked, ~ li > label > input:checked)::before {
+				border-inline-start: 2px solid var(--accent);
+			}
+
+			&:has(> label > input:checked)::before {
+				border-block-end: 2px solid var(--accent);
+			}
+
+			&:has(~ li > label > input:checked)::after {
+				border-inline-start: 2px solid var(--accent);
+			}
+
+			&[data-requires~='RowSelection'] {
+				// Divide the space around the two strokes into three equal gaps.
+				--half-link-gap: calc((1rem - 2 * var(--cross-width, 1px)) / 6);
+
+				&::before {
+					block-size: calc(var(--tree-junction) - var(--half-link-gap));
+				}
+
+				&::after {
+					border-block-start: var(--cross-width, 1px) solid var(--cross-color, var(--tree-edge));
+					border-inline-start: var(--cross-width, 1px) solid var(--cross-color, var(--tree-edge));
+					box-sizing: border-box;
+					inline-size: calc(var(--tree-branch) + var(--tree-label-padding));
+					inset-block: calc(var(--tree-junction) + var(--half-link-gap)) 0;
+				}
+			}
+		}
+	}
+
+	&:has([data-requires~='RowSelection'] > label > input:checked) {
+		--cross-color: var(--accent);
+		--cross-width: 2px;
+	}
+
+	[data-plugin='RowSelection'] > label {
+		position: relative;
+
+		&::after {
+			border-inline-start: var(--cross-width, 1px) solid var(--cross-color, var(--tree-edge));
+			content: '';
+			inset-block: calc(-1 * var(--tree-group-gap)) calc(100% - var(--tree-junction) + .5rem);
+			inset-inline-start: var(--tree-check-center);
+			pointer-events: none;
+			position: absolute;
+		}
+	}
+
+	label {
+		align-items: start;
+		border-radius: .5rem;
+		display: grid;
+		gap: .55rem;
+		grid-template-columns: min-content 1fr auto;
+		padding: .4rem var(--tree-label-padding);
+
+		&:has(input:enabled) {
+			cursor: pointer;
+
+			&:is(:hover, :focus-within) {
+				background: #eef6f1;
+			}
+		}
+	}
+
+	input {
+		accent-color: var(--accent);
+		block-size: 1rem;
+		inline-size: 1rem;
+		margin: .13rem 0 0;
+
+		&:has(~ .automatic:not([hidden])) {
+			accent-color: #88621e;
+		}
+	}
+
+	.plugin-name {
+		display: block;
+	}
+
+	.plugin-name, .tree-root {
+		font: 650 .83rem / 1.45 ui-monospace, monospace;
+	}
+
+	.description {
+		color: var(--muted);
+		display: block;
+		font-size: .78rem;
+	}
+
+	.automatic {
+		background: #f7ecd3;
+		border-radius: .35rem;
+		color: #74500e;
+		font-size: .7rem;
+		font-weight: 700;
+		padding: .05rem .35rem;
+	}
+}
+
+.table-scroll {
+	margin-block-start: 1.25rem;
+	overflow-x: auto;
+	padding: 2px;
+}
+
+#crew {
+	--column-toggle-width: 32px;
+	--row-separator: var(--border);
+	--row-insertion-padding: 4px;
+	min-inline-size: 38rem;
+	table-layout: fixed;
+	width: 100%;
+
+	> thead > tr > th {
+		background: #eaf2ee;
+		font-size: .85rem;
+		padding: .62rem .73rem;
+		vertical-align: middle;
+
+		&:is(.component-column-toggle, .row-selection) {
+			background: transparent;
+		}
+
+		&:is(.component-column-toggle, .row-insertion, .row-selection) {
+			padding: 0;
+		}
+
+		&.row-insertion:is(:hover, :has(> button:focus-visible)) {
+			background: #dcece4;
+		}
+	}
+
+	> tbody > tr > td[data-component-control] {
+		&:focus-within {
+			outline: 2px solid var(--accent);
+			outline-offset: -2px;
+		}
+
+		> input[type=text] {
+			color: inherit;
+			field-sizing: fixed;
+			font: inherit;
+			font-size: .875rem;
+			inline-size: calc(100% - .6rem);
+			margin-inline: .3rem;
+			max-inline-size: none;
+			min-inline-size: 0;
+			padding: .65rem .43rem;
+		}
+	}
+
+	input[type=checkbox] {
+		accent-color: var(--accent);
+	}
+
+	[data-insert-row] {
+		background-image: none;
+		color: var(--accent);
+		font-size: 1.25rem;
+		font-weight: 500;
+		padding-inline: 0;
+	}
+
+	[data-remove-rows] {
+		color: #942f2b;
+		white-space: nowrap;
+	}
+
+	&:not([data-plugins~='AdditionalColumns']) [data-row-actions],
+	&:not([data-plugins~='AppendRow']) [data-insert-row='last'],
+	&:not([data-plugins~='AdditionalColumns'], [data-plugins~='AppendRow']) .component-column-toggle,
+	&:not([data-plugins~='DeleteRows']) [data-remove-rows],
+	&:not([data-plugins~='InsertRow']) .row-insertion,
+	&:not([data-plugins~='RowSelection']) :is(.row-selection, .component-actions) {
+		display: none;
+	}
+
+	&:not([data-plugins~='RowSelection']) > tbody > tr > :is([data-component-control], .component-column-toggle) {
+		background: transparent;
+	}
+
+	&:not([data-plugins~='InsertRow']) {
+		> :is(thead, tbody) > tr > :has(+ .row-insertion) {
+			border-inline-end: 1px solid #ddd;
+		}
+
+		> thead > tr > :has(+ .row-insertion) {
+			border-start-end-radius: 3px;
+		}
+
+		&:not(:has(> tbody > tr)) > thead > tr > :has(+ .row-insertion),
+		> tbody > tr:last-child > :has(+ .row-insertion) {
+			border-end-end-radius: var(--row-end-radius, 3px);
+		}
+	}
+
+	&[data-plugins~='AdditionalColumns'][data-plugins~='InsertRow']:not(:has(> tbody > tr)) > thead .row-insertion {
+		display: table-cell;
+	}
+}
+
+.source {
+	background: #16312c;
+	border-color: #16312c;
+	color: #f1faf4;
+
+	> header {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: .75rem;
+		justify-content: space-between;
+	}
+
+	.source-controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .5rem;
+	}
+
+	button {
+		background: #24473e;
+		border: 1px solid #63847a;
+		border-radius: .45rem;
+		color: inherit;
+		cursor: pointer;
+		font: 600 .85rem / 1.4 system-ui, sans-serif;
+		padding: .45rem .7rem;
+
+		&:hover {
+			background: #34584e;
+		}
+	}
+
+	#source-language {
+		align-items: center;
+		background: #0e2521;
+		display: inline-flex;
+		padding: .15rem;
+
+		> span {
+			border-radius: .28rem;
+			min-inline-size: 2rem;
+			padding-block: .25rem;
+			text-align: center;
+		}
+
+		&[aria-checked='false'] > :first-child,
+		&[aria-checked='true'] > :last-child {
+			background: #a3e1c4;
+			color: #16312c;
+		}
+	}
+
+	pre {
+		background: #0e2521;
+		border-radius: .55rem;
+		color: #c9efe0;
+		font: .81rem / 1.65 ui-monospace, monospace;
+		margin: 1rem 0 0;
+		overflow-x: auto;
+		padding: .9rem;
+		tab-size: 2;
+		white-space: pre;
+
+		.token.class-name, .token.function {
+			color: #91eaff;
+		}
+
+		.token.keyword {
+			color: #e4baff;
+			font-weight: 700;
+		}
+
+		.token.boolean, .token.number {
+			color: #ffb59d;
+		}
+
+		.token.operator {
+			color: #e4baff;
+		}
+
+		.token.string, .token.template-string {
+			color: #ffd58a;
+		}
+	}
+}
+
+.visually-hidden {
+	block-size: 1px;
+	clip-path: inset(50%);
+	inline-size: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+}
+
+#preview-error {
+	color: #942f2b;
+	margin-block-start: .75rem;
+}

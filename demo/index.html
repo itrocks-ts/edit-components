@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Démo edit-components</title>
+	<link rel="stylesheet" href="./dist/demo.css">
+	<script type="importmap">
+		{ "imports": { "@itrocks/edit-components/": "./dist/" } }
+	</script>
+	<script type="module" src="./dist/demo.js"></script>
+</head>
+<body>
+	<main>
+		<header class="intro">
+			<h1>edit-components</h1>
+		</header>
+		<div class="workspace">
+			<aside class="panel plugins" aria-labelledby="plugins-title">
+				<h2 id="plugins-title">Plugins</h2>
+				<ul aria-labelledby="plugins-title">
+					<li>
+						<div class="tree-root" id="table-module">Table</div>
+						<ul id="plugin-options" aria-labelledby="table-module"></ul>
+					</li>
+				</ul>
+			</aside>
+			<div class="example">
+				<section class="panel preview" aria-labelledby="preview-title">
+					<h2 id="preview-title">Équipe projet</h2>
+					<div class="table-scroll">
+						<table id="crew" class="component-table" data-row-token="ROW" tabindex="-1"
+							aria-labelledby="preview-title">
+							<thead>
+								<tr>
+									<th scope="col">Nom</th>
+									<th scope="col">Rôle</th>
+									<th scope="col">Ville</th>
+									<th scope="col" data-additional-column>Équipe</th>
+									<th scope="col" class="row-insertion" data-additional-column>
+										<button type="button" data-insert-row="first" aria-label="Insérer en tête">+</button>
+									</th>
+									<th scope="col" class="row-selection" data-additional-column>
+										<input type="checkbox" data-toggle-rows aria-label="Sélectionner les lignes" disabled>
+									</th>
+									<th scope="col" class="component-column-toggle">
+										<button type="button" data-row-actions aria-label="Colonnes supplémentaires"></button>
+										<button type="button" data-insert-row="last" aria-label="Ajouter une ligne">+</button>
+									</th>
+								</tr>
+							</thead>
+							<tbody></tbody>
+							<tfoot class="component-actions">
+								<tr>
+									<td colspan="4">
+										<button type="button" data-remove-rows="Supprimer %count% lignes" inert>Supprimer la ligne</button>
+									</td>
+									<td class="row-selection" data-additional-column>
+										<button type="button" data-toggle-rows aria-label="Sélectionner les lignes"
+											aria-pressed="false" disabled></button>
+									</td>
+								</tr>
+							</tfoot>
+						</table>
+						<template id="crew-template">
+							<tr>
+								<td data-component-control>
+									<input type="text" name="crew.ROW.name" aria-label="Nom">
+								</td>
+								<td data-component-control>
+									<input type="text" name="crew.ROW.role" aria-label="Rôle">
+								</td>
+								<td data-component-control>
+									<input type="text" name="crew.ROW.city" aria-label="Ville">
+								</td>
+								<td data-component-control data-additional-column>
+									<input type="text" name="crew.ROW.team" aria-label="Équipe">
+								</td>
+								<td class="row-insertion" data-additional-column>
+									<button type="button" data-insert-row="after" aria-label="Insérer après cette ligne">+</button>
+								</td>
+								<td class="row-selection" data-additional-column>
+									<input type="checkbox" data-form-action aria-label="Sélectionner la ligne ROW">
+									<input type="hidden" name="crew.ROW.id" value="">
+								</td>
+								<td class="component-column-toggle">
+									<button type="button" data-insert-row="last" aria-label="Ajouter une ligne">+</button>
+								</td>
+							</tr>
+						</template>
+					</div>
+					<p id="preview-error" role="alert" hidden></p>
+				</section>
+				<section class="panel source" aria-labelledby="source-title">
+					<header>
+						<h2 id="source-title">Code source</h2>
+						<div class="source-controls">
+							<button id="source-language" type="button" role="switch" aria-checked="false"
+								aria-label="Afficher le code en TypeScript">
+								<span aria-hidden="true">JS</span>
+								<span aria-hidden="true">TS</span>
+							</button>
+							<button id="copy" type="button">Copier</button>
+						</div>
+					</header>
+					<pre aria-labelledby="source-title" tabindex="0"><code id="source-code"></code></pre>
+					<span id="copy-status" class="visually-hidden" role="status"></span>
+				</section>
+			</div>
+		</div>
+	</main>
+</body>
+</html>
