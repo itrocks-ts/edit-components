@@ -26,28 +26,28 @@ type PluginOption = {
 Prism.manual = true
 
 const catalog: Record<string, CatalogEntry> = {
-	TableEdit: { module: 'table-edit', description: 'Relier le tableau à ses champs', support: true },
+	TableEdit: { module: 'table-edit', description: 'Enable cell editing', support: true },
 	ComponentControls: {
-		module: 'component-controls', description: 'Activer le champ au clic sur la cellule', needs: ['TableEdit']
+		module: 'component-controls', description: 'Focus the field when its cell is clicked', needs: ['TableEdit']
 	},
-	AdditionalColumns: { module: 'additional-columns', description: 'Replier les colonnes supplémentaires' },
-	DynamicRows: { module: 'dynamic-rows', description: 'Gérer le modèle de ligne', support: true, value: 'dynamicRows' },
+	AdditionalColumns: { module: 'additional-columns', description: 'Show or hide additional columns' },
+	DynamicRows: { module: 'dynamic-rows', description: 'Manage rows using a template', support: true, value: 'dynamicRows' },
 	AppendRow: {
-		module: 'append-row', description: 'Ajouter une ligne en fin de tableau', needs: ['DynamicRows'],
+		module: 'append-row', description: 'Add a row at the end of the table', needs: ['DynamicRows'],
 		value: 'new AppendRow({ append: () => focusRow(dynamicRows.insert(null)) })'
 	},
 	AutomaticLastRow: {
-		module: 'automatic-last-row', description: 'Prolonger le tableau à la saisie', needs: ['DynamicRows']
+		module: 'automatic-last-row', description: 'Add a row automatically as you edit', needs: ['DynamicRows']
 	},
 	InsertRow: {
-		module: 'insert-row', description: 'Insérer une ligne à un endroit précis', needs: ['DynamicRows'],
+		module: 'insert-row', description: 'Insert a row at a specific position', needs: ['DynamicRows'],
 		value: 'new InsertRow({ inserted: focusRow })'
 	},
 	// Place DeleteRows last in its branch, next to its other dependency.
 	DeleteRows: {
-		module: 'delete-rows', description: 'Supprimer les lignes sélectionnées', needs: ['DynamicRows', 'RowSelection']
+		module: 'delete-rows', description: 'Delete the selected rows', needs: ['DynamicRows', 'RowSelection']
 	},
-	RowSelection: { module: 'row-selection', description: 'Sélectionner une ou plusieurs lignes' }
+	RowSelection: { module: 'row-selection', description: 'Select one or more rows' }
 }
 
 const copyButton = document.querySelector<HTMLButtonElement>('#copy')!
@@ -56,10 +56,10 @@ const error      = document.querySelector<HTMLElement>('#preview-error')!
 const explicit   = new Set(['AppendRow', 'ComponentControls', 'DeleteRows'])
 const options    = new Map<string, PluginOption>()
 const people     = [
-	['Nora Benali', 'Design', 'Lyon', 'Produit'],
-	['Sacha Martin', 'Développement', 'Nantes', 'Tech'],
-	['Camille Leroy', 'Recherche', 'Paris', 'Produit'],
-	['Lou Bernard', 'Coordination', 'Lille', 'Opérations']
+	['Nora Benali', 'Design', 'Lyon', 'Product'],
+	['Sacha Martin', 'Development', 'Nantes', 'Tech'],
+	['Camille Leroy', 'Research', 'Paris', 'Product'],
+	['Lou Bernard', 'Coordination', 'Lille', 'Operations']
 ]
 const source         = document.querySelector<HTMLElement>('#source-code')!
 const sourceLanguage = document.querySelector<HTMLButtonElement>('#source-language')!
@@ -184,7 +184,7 @@ function createOptions()
 					<span id="plugin-${name}" class="plugin-name">${name}</span>
 					<span id="description-${name}" class="description">
 						${plugin.description}
-						${extra.length ? `<span class="visually-hidden">Requiert aussi ${extra.join(', ')}</span>` : ''}
+						${extra.length ? `<span class="visually-hidden">Also requires ${extra.join(', ')}</span>` : ''}
 					</span>
 				</span>
 				<span class="automatic" hidden>Auto</span>
@@ -194,7 +194,7 @@ function createOptions()
 		const input    = item.querySelector<HTMLInputElement>('input')!
 		input.disabled = Boolean(plugin.support)
 		badge.id       = `automatic-${name}`
-		badge.title    = 'Activé automatiquement'
+		badge.title    = 'Enabled automatically'
 		if (children) {
 			children.setAttribute('aria-labelledby', `plugin-${name}`)
 			item.append(children)
@@ -221,7 +221,7 @@ function displayCode(active: ReadonlySet<string>)
 	const { imports, setup } = configuration(active, language)
 	const displayed          = `${imports}\n\n${setup}\n`
 	source.innerHTML         = Prism.highlight(displayed, Prism.languages[language], language)
-	copyButton.textContent   = 'Copier'
+	copyButton.textContent   = 'Copy'
 	copyStatus.textContent   = ''
 }
 
@@ -268,12 +268,12 @@ async function update()
 		for (const row of table.tBodies[0].querySelectorAll('[data-default-row]')) {
 			row.removeAttribute('data-default-row')
 		}
-		table.querySelector('[data-remove-rows]')!.textContent = 'Supprimer la ligne'
+		table.querySelector('[data-remove-rows]')!.textContent = 'Delete row'
 		editor = mount()
 	}
 	catch (exception) {
 		if (current !== revision) return
-		error.textContent = 'Impossible de mettre à jour le tableau.'
+		error.textContent = 'Could not update the table.'
 		error.hidden = false
 		console.error(exception)
 	}
@@ -293,12 +293,12 @@ sourceLanguage.addEventListener('click', () => {
 copyButton.addEventListener('click', async () => {
 	try {
 		await navigator.clipboard.writeText(source.textContent ?? '')
-		copyButton.textContent = 'Copié'
-		copyStatus.textContent = 'Code copié.'
+		copyButton.textContent = 'Copied'
+		copyStatus.textContent = 'Code copied.'
 	}
 	catch {
-		copyStatus.textContent = 'Copie indisponible. Sélectionnez le code pour le copier.'
-		copyButton.textContent = 'Copie indisponible'
+		copyStatus.textContent = 'Select the code to copy it manually.'
+		copyButton.textContent = 'Copy unavailable'
 	}
 })
 

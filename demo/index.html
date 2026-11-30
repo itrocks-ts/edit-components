@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Démo edit-components</title>
+	<title>edit-components demo</title>
 	<link rel="stylesheet" href="./dist/demo.css">
 	<script type="importmap">
 		{ "imports": { "@itrocks/edit-components/": "./dist/" } }
@@ -27,25 +27,25 @@
 			</aside>
 			<div class="example">
 				<section class="panel preview" aria-labelledby="preview-title">
-					<h2 id="preview-title">Équipe projet</h2>
+					<h2 id="preview-title">Project team</h2>
 					<div class="table-scroll">
 						<table id="crew" class="component-table" data-row-token="ROW" tabindex="-1"
 							aria-labelledby="preview-title">
 							<thead>
 								<tr>
-									<th scope="col">Nom</th>
-									<th scope="col">Rôle</th>
-									<th scope="col">Ville</th>
-									<th scope="col" data-additional-column>Équipe</th>
+									<th scope="col">Name</th>
+									<th scope="col">Role</th>
+									<th scope="col">City</th>
+									<th scope="col" data-additional-column>Team</th>
 									<th scope="col" class="row-insertion" data-additional-column>
-										<button type="button" data-insert-row="first" aria-label="Insérer en tête">+</button>
+										<button type="button" data-insert-row="first" aria-label="Insert at the top">+</button>
 									</th>
 									<th scope="col" class="row-selection" data-additional-column>
-										<input type="checkbox" data-toggle-rows aria-label="Sélectionner les lignes" disabled>
+										<input type="checkbox" data-toggle-rows aria-label="Select rows" disabled>
 									</th>
 									<th scope="col" class="component-column-toggle">
-										<button type="button" data-row-actions aria-label="Colonnes supplémentaires"></button>
-										<button type="button" data-insert-row="last" aria-label="Ajouter une ligne">+</button>
+										<button type="button" data-row-actions aria-label="Toggle additional columns"></button>
+										<button type="button" data-insert-row="last" aria-label="Add a row">+</button>
 									</th>
 								</tr>
 							</thead>
@@ -53,10 +53,10 @@
 							<tfoot class="component-actions">
 								<tr>
 									<td colspan="4">
-										<button type="button" data-remove-rows="Supprimer %count% lignes" inert>Supprimer la ligne</button>
+										<button type="button" data-remove-rows="Delete %count% rows" inert>Delete row</button>
 									</td>
 									<td class="row-selection" data-additional-column>
-										<button type="button" data-toggle-rows aria-label="Sélectionner les lignes"
+										<button type="button" data-toggle-rows aria-label="Select rows"
 											aria-pressed="false" disabled></button>
 									</td>
 								</tr>
@@ -65,26 +65,26 @@
 						<template id="crew-template">
 							<tr>
 								<td data-component-control>
-									<input type="text" name="crew.ROW.name" aria-label="Nom">
+									<input type="text" name="crew.ROW.name" aria-label="Name">
 								</td>
 								<td data-component-control>
-									<input type="text" name="crew.ROW.role" aria-label="Rôle">
+									<input type="text" name="crew.ROW.role" aria-label="Role">
 								</td>
 								<td data-component-control>
-									<input type="text" name="crew.ROW.city" aria-label="Ville">
+									<input type="text" name="crew.ROW.city" aria-label="City">
 								</td>
 								<td data-component-control data-additional-column>
-									<input type="text" name="crew.ROW.team" aria-label="Équipe">
+									<input type="text" name="crew.ROW.team" aria-label="Team">
 								</td>
 								<td class="row-insertion" data-additional-column>
-									<button type="button" data-insert-row="after" aria-label="Insérer après cette ligne">+</button>
+									<button type="button" data-insert-row="after" aria-label="Insert after this row">+</button>
 								</td>
 								<td class="row-selection" data-additional-column>
-									<input type="checkbox" data-form-action aria-label="Sélectionner la ligne ROW">
+									<input type="checkbox" data-form-action aria-label="Select row ROW">
 									<input type="hidden" name="crew.ROW.id" value="">
 								</td>
 								<td class="component-column-toggle">
-									<button type="button" data-insert-row="last" aria-label="Ajouter une ligne">+</button>
+									<button type="button" data-insert-row="last" aria-label="Add a row">+</button>
 								</td>
 							</tr>
 						</template>
@@ -93,14 +93,14 @@
 				</section>
 				<section class="panel source" aria-labelledby="source-title">
 					<header>
-						<h2 id="source-title">Code source</h2>
+						<h2 id="source-title">Source code</h2>
 						<div class="source-controls">
 							<button id="source-language" type="button" role="switch" aria-checked="false"
-								aria-label="Afficher le code en TypeScript">
+								aria-label="Show TypeScript code">
 								<span aria-hidden="true">JS</span>
 								<span aria-hidden="true">TS</span>
 							</button>
-							<button id="copy" type="button">Copier</button>
+							<button id="copy" type="button">Copy</button>
 						</div>
 					</header>
 					<pre aria-labelledby="source-title" tabindex="0"><code id="source-code"></code></pre>
