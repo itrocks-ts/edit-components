@@ -53,7 +53,6 @@ const catalog: Record<string, CatalogEntry> = {
 const copyButton = document.querySelector<HTMLButtonElement>('#copy')!
 const copyStatus = document.querySelector<HTMLElement>('#copy-status')!
 const error      = document.querySelector<HTMLElement>('#preview-error')!
-const explicit   = new Set(['AppendRow', 'ComponentControls', 'DeleteRows'])
 const options    = new Map<string, PluginOption>()
 const people     = [
 	['Nora Benali', 'Design', 'Lyon', 'Product'],
@@ -62,11 +61,19 @@ const people     = [
 	['Lou Bernard', 'Coordination', 'Lille', 'Operations']
 ]
 const selectable     = Object.keys(catalog).filter(name => !catalog[name].support)
+const selection      = new URLSearchParams(location.search).get('plugins')?.split(',')
+const explicit       = new Set(selection
+	? selectable.filter(name => selection.includes(name))
+	: ['AppendRow', 'ComponentControls', 'DeleteRows'])
 const source         = document.querySelector<HTMLElement>('#source-code')!
 const sourceLanguage = document.querySelector<HTMLButtonElement>('#source-language')!
 const table          = document.querySelector<HTMLTableElement>('#crew')!
 const template       = document.querySelector<HTMLTemplateElement>('#crew-template')!
 const toggle         = document.querySelector<HTMLInputElement>('#toggle-plugins')!
+const variantLink    = document.querySelector<HTMLAnchorElement>('#variant-link')!
+const variantStatus  = document.querySelector<HTMLElement>('#variant-status')!
+
+let variantFeedback: Animation | undefined
 
 let editor: Table | undefined
 let partialSelection: ReadonlySet<string> | undefined
@@ -207,6 +214,7 @@ function createOptions()
 				if (!explicit.delete(name)) {
 					explicit.add(name)
 				}
+				updateVariant(true)
 				update()
 			})
 		}
@@ -258,7 +266,44 @@ function togglePlugins()
 	for (const name of selection) {
 		explicit.add(name)
 	}
+	updateVariant(true)
 	void update()
+}
+
+function updateVariant(syncLocation = false)
+{
+	const plugins = [...explicit].sort().join(',')
+	const url     = new URL(variantLink.href)
+	url.searchParams.set('plugins', plugins)
+	variantLink.href = url.href
+	if (!syncLocation) return
+
+	const page = new URL(location.href)
+	page.searchParams.set('plugins', plugins)
+	history.replaceState(history.state, '', page)
+	window.frameElement?.dispatchEvent(new CustomEvent('demo-variant', {
+		detail: { hash: url.hash, search: page.search }
+	}))
+}
+
+async function copyVariant(event: MouseEvent)
+{
+	if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+	event.preventDefault()
+	let message
+	try {
+		await navigator.clipboard.writeText(variantLink.href)
+		message = 'Link copied'
+	}
+	catch {
+		message = 'Could not copy the link'
+	}
+	variantFeedback?.cancel()
+	variantStatus.textContent = message
+	variantFeedback = variantStatus.animate([{ opacity: 1 }, { opacity: 0 }], {
+		delay: 3000, duration: 180, fill: 'both'
+	})
+	variantFeedback.onfinish = () => { variantStatus.textContent = '' }
 }
 
 async function update()
@@ -328,4 +373,6 @@ copyButton.addEventListener('click', async () => {
 createOptions()
 seedTable()
 toggle.addEventListener('change', togglePlugins)
+variantLink.addEventListener('click', copyVariant)
+updateVariant()
 void update()

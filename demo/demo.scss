@@ -33,6 +33,10 @@ h2 {
 }
 
 .intro {
+	align-items: center;
+	display: grid;
+	gap: .5rem 1rem;
+	grid-template-columns: minmax(0, 1fr) auto;
 	margin-block-end: .75rem;
 
 	h1 {
@@ -46,6 +50,49 @@ h2 {
 		text-decoration: none;
 
 		&:hover { text-decoration: underline; }
+	}
+
+	.variant {
+		align-self: start;
+		position: relative;
+	}
+
+	#variant-link {
+		block-size: 2.5rem;
+		border-radius: .45rem;
+		color: var(--accent);
+		display: grid;
+		inline-size: 2.5rem;
+		place-items: center;
+
+		&:is(:hover, :focus-visible) { background: #dcece4; }
+
+		&:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 2px;
+		}
+	}
+
+	#variant-hint, #variant-status {
+		background: #193630;
+		border-radius: .375rem;
+		box-sizing: border-box;
+		color: white;
+		font-size: .875rem;
+		inline-size: max-content;
+		inset-block-start: calc(100% + .35rem);
+		inset-inline-end: 0;
+		max-inline-size: min(18rem, calc(100vw - 2rem));
+		padding: .35rem .6rem;
+		pointer-events: none;
+		position: absolute;
+		z-index: 2;
+	}
+
+	#variant-status { opacity: 0; }
+
+	.variant:has(#variant-status:empty) #variant-link:is(:hover, :focus-visible) + #variant-hint {
+		display: block;
 	}
 }
 

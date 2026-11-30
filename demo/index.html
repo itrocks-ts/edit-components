@@ -4,16 +4,28 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>edit-components demo</title>
-	<link rel="stylesheet" href="./dist/demo.css">
+	<link rel="stylesheet" href="./dist/demo.css?v=2">
 	<script type="importmap">
 		{ "imports": { "@itrocks/edit-components/": "./dist/" } }
 	</script>
-	<script type="module" src="./dist/demo.js"></script>
+	<script type="module" src="./dist/demo.js?v=2"></script>
 </head>
 <body>
 	<main>
 		<header class="intro">
 			<h1><a href="https://www.npmjs.com/package/@itrocks/edit-components">edit-components</a></h1>
+			<div class="variant">
+				<a id="variant-link" href="https://it.rocks/demo#edit-components"
+					aria-label="Copy demo link" aria-describedby="variant-hint">
+					<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M10 13a4 4 0 0 0 5.7 0l3.5-3.5a4 4 0 0 0-5.7-5.7l-2 2"/>
+						<path d="M14 11a4 4 0 0 0-5.7 0l-3.5 3.5a4 4 0 0 0 5.7 5.7l2-2"/>
+					</svg>
+				</a>
+				<span id="variant-hint" role="tooltip" hidden>Copy this demo’s link to your clipboard</span>
+				<span id="variant-status" role="status"></span>
+			</div>
 		</header>
 		<div class="workspace">
 			<aside class="panel plugins" aria-labelledby="plugins-title">
