@@ -61,7 +61,8 @@ const people     = [
 	['Lou Bernard', 'Coordination', 'Lille', 'Operations']
 ]
 const selectable     = Object.keys(catalog).filter(name => !catalog[name].support)
-const selection      = new URLSearchParams(location.search).get('plugins')?.split(',')
+const parameters     = new URLSearchParams(location.search)
+const selection      = parameters.get('plugins')?.split(',')
 const explicit       = new Set(selection
 	? selectable.filter(name => selection.includes(name))
 	: ['AppendRow', 'ComponentControls', 'DeleteRows'])
@@ -272,14 +273,17 @@ function togglePlugins()
 
 function updateVariant(syncLocation = false)
 {
+	const lang    = (sourceLanguage.ariaChecked === 'true') ? 'ts' : 'js'
 	const plugins = [...explicit].sort().join(',')
 	const url     = new URL(variantLink.href)
 	url.searchParams.set('plugins', plugins)
+	url.searchParams.set('lang', lang)
 	variantLink.href = url.href
 	if (!syncLocation) return
 
 	const page = new URL(location.href)
 	page.searchParams.set('plugins', plugins)
+	page.searchParams.set('lang', lang)
 	history.replaceState(history.state, '', page)
 	window.frameElement?.dispatchEvent(new CustomEvent('demo-variant', {
 		detail: { hash: url.hash, search: page.search }
@@ -355,6 +359,7 @@ async function update()
 
 sourceLanguage.addEventListener('click', () => {
 	sourceLanguage.ariaChecked = String(sourceLanguage.ariaChecked !== 'true')
+	updateVariant(true)
 	displayCode(activePlugins())
 })
 
@@ -374,5 +379,6 @@ createOptions()
 seedTable()
 toggle.addEventListener('change', togglePlugins)
 variantLink.addEventListener('click', copyVariant)
+sourceLanguage.ariaChecked = String(parameters.get('lang') === 'ts')
 updateVariant()
 void update()
