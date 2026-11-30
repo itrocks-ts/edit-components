@@ -73,6 +73,7 @@ h2 {
 	--tree-edge: #a4bdb1;
 	--tree-group-gap: .25rem;
 	--tree-label-padding: .45rem;
+	--tree-option-padding: .4rem;
 	--tree-junction: 1.03rem;
 
 	.plugin-heading {
@@ -122,7 +123,7 @@ h2 {
 		display: grid;
 		gap: .55rem;
 		grid-template-columns: 1rem 1fr;
-		padding: .4rem var(--tree-label-padding);
+		padding: var(--tree-option-padding) var(--tree-label-padding);
 
 		&::before {
 			background: var(--accent);
@@ -230,8 +231,13 @@ h2 {
 		border-radius: .5rem;
 		display: grid;
 		gap: .55rem;
-		grid-template-columns: min-content 1fr auto;
-		padding: .4rem var(--tree-label-padding);
+		grid-template-columns: min-content minmax(0, 1fr);
+		padding: var(--tree-option-padding) var(--tree-label-padding);
+		position: relative;
+
+		&:has(> .automatic:not([hidden])) .plugin-name {
+			padding-inline-end: 3rem;
+		}
 
 		&:has(input:enabled) {
 			cursor: pointer;
@@ -255,6 +261,7 @@ h2 {
 
 	.plugin-name {
 		display: block;
+		overflow-wrap: anywhere;
 	}
 
 	.plugin-name, .tree-root {
@@ -273,7 +280,10 @@ h2 {
 		color: #74500e;
 		font-size: .7rem;
 		font-weight: 700;
+		inset-block-start: var(--tree-option-padding);
+		inset-inline-end: var(--tree-label-padding);
 		padding: .05rem .35rem;
+		position: absolute;
 	}
 }
 
