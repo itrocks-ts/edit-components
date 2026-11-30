@@ -61,12 +61,15 @@ const people     = [
 	['Camille Leroy', 'Research', 'Paris', 'Product'],
 	['Lou Bernard', 'Coordination', 'Lille', 'Operations']
 ]
+const selectable     = Object.keys(catalog).filter(name => !catalog[name].support)
 const source         = document.querySelector<HTMLElement>('#source-code')!
 const sourceLanguage = document.querySelector<HTMLButtonElement>('#source-language')!
 const table          = document.querySelector<HTMLTableElement>('#crew')!
 const template       = document.querySelector<HTMLTemplateElement>('#crew-template')!
+const toggle         = document.querySelector<HTMLInputElement>('#toggle-plugins')!
 
 let editor: Table | undefined
+let partialSelection: ReadonlySet<string> | undefined
 let revision = 0
 
 function activePlugins()
@@ -240,10 +243,30 @@ function seedTable()
 	}
 }
 
+function togglePlugins()
+{
+	const count = activePlugins().size
+	const all   = count === options.size
+	if (count && !all) {
+		partialSelection = new Set(explicit)
+	}
+	const selection =
+		all ? [] :
+		(!count && partialSelection) ? partialSelection :
+		selectable
+	explicit.clear()
+	for (const name of selection) {
+		explicit.add(name)
+	}
+	void update()
+}
+
 async function update()
 {
 	const current = ++ revision
 	const active  = activePlugins()
+	toggle.checked       = active.size === options.size
+	toggle.indeterminate = (active.size > 0) && !toggle.checked
 	for (const [name, { badge, input }] of options) {
 		const automatic = active.has(name) && !explicit.has(name)
 		input.checked = active.has(name)
@@ -304,4 +327,5 @@ copyButton.addEventListener('click', async () => {
 
 createOptions()
 seedTable()
-update()
+toggle.addEventListener('change', togglePlugins)
+void update()

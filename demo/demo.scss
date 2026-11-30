@@ -75,6 +75,16 @@ h2 {
 	--tree-label-padding: .45rem;
 	--tree-junction: 1.03rem;
 
+	.plugin-heading {
+		align-items: center;
+		cursor: pointer;
+		display: inline-flex;
+		gap: .45rem;
+		padding-inline-start: var(--tree-label-padding);
+
+		input { margin: 0; }
+	}
+
 	ul {
 		list-style: none;
 		margin: 0;
@@ -215,7 +225,7 @@ h2 {
 		}
 	}
 
-	label {
+	#plugin-options label {
 		align-items: start;
 		border-radius: .5rem;
 		display: grid;
