@@ -26,11 +26,11 @@ type PluginOption = {
 Prism.manual = true
 
 const catalog: Record<string, CatalogEntry> = {
+	AdditionalColumns: { module: 'additional-columns', description: 'Show or hide additional columns' },
 	TableEdit: { module: 'table-edit', description: 'Enable cell editing', support: true },
 	ComponentControls: {
 		module: 'component-controls', description: 'Focus the field when its cell is clicked', needs: ['TableEdit']
 	},
-	AdditionalColumns: { module: 'additional-columns', description: 'Show or hide additional columns' },
 	DynamicRows: { module: 'dynamic-rows', description: 'Manage rows using a template', support: true, value: 'dynamicRows' },
 	AppendRow: {
 		module: 'append-row', description: 'Add a row at the end of the table', needs: ['DynamicRows'],
