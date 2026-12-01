@@ -3,6 +3,7 @@ import type { Table } from '@itrocks/table/table.js'
 import Prism        from 'prismjs/components/prism-core.min.js'
 import 'prismjs/components/prism-clike.min.js'
 import 'prismjs/components/prism-javascript.min.js'
+import 'prismjs/components/prism-markup.min.js'
 import 'prismjs/components/prism-typescript.min.js'
 
 type CatalogEntry = {
@@ -62,14 +63,19 @@ const people     = [
 ]
 const selectable     = Object.keys(catalog).filter(name => !catalog[name].support)
 const parameters     = new URLSearchParams(location.search)
+const codeLanguageKey = 'programmingLanguage'
 const selection      = parameters.get('plugins')?.split(',')
 const explicit       = new Set(selection
 	? selectable.filter(name => selection.includes(name))
 	: ['AppendRow', 'ComponentControls', 'DeleteRows'])
 const source         = document.querySelector<HTMLElement>('#source-code')!
-const sourceLanguage = document.querySelector<HTMLButtonElement>('#source-language')!
+const sourceFile     = document.querySelector<HTMLElement>('#source-file')!
+const sourceLanguage = document.querySelector<HTMLFieldSetElement>('#source-language')!
+const htmlLanguage   = sourceLanguage.querySelector<HTMLInputElement>('[value=html]')!
+const tsLanguage     = sourceLanguage.querySelector<HTMLInputElement>('[value=ts]')!
 const table          = document.querySelector<HTMLTableElement>('#crew')!
 const template       = document.querySelector<HTMLTemplateElement>('#crew-template')!
+const exampleMarkup = table.outerHTML + "\n" + template.outerHTML
 const toggle         = document.querySelector<HTMLInputElement>('#toggle-plugins')!
 const variantLink    = document.querySelector<HTMLAnchorElement>('#variant-link')!
 const variantStatus  = document.querySelector<HTMLElement>('#variant-status')!
@@ -229,12 +235,19 @@ function createOptions()
 
 function displayCode(active: ReadonlySet<string>)
 {
-	const language           = (sourceLanguage.ariaChecked === 'true') ? 'typescript' : 'javascript'
-	const { imports, setup } = configuration(active, language)
-	const displayed          = `${imports}\n\n${setup}\n`
-	source.innerHTML         = Prism.highlight(displayed, Prism.languages[language], language)
-	copyButton.textContent   = 'Copy'
-	copyStatus.textContent   = ''
+	if (htmlLanguage.checked) {
+		sourceFile.textContent = 'components.html'
+		source.innerHTML = Prism.highlight(exampleMarkup, Prism.languages.markup, 'markup')
+	}
+	else {
+		const language           = tsLanguage.checked ? 'typescript' : 'javascript'
+		const { imports, setup } = configuration(active, language)
+		const displayed          = `${imports}\n\n${setup}\n`
+		source.innerHTML         = Prism.highlight(displayed, Prism.languages[language], language)
+		sourceFile.textContent = (language === 'typescript') ? 'components.ts' : 'components.js'
+	}
+	copyButton.textContent = 'Copy'
+	copyStatus.textContent = ''
 }
 
 function seedTable()
@@ -273,17 +286,16 @@ function togglePlugins()
 
 function updateVariant(syncLocation = false)
 {
-	const lang    = (sourceLanguage.ariaChecked === 'true') ? 'ts' : 'js'
 	const plugins = [...explicit].sort().join(',')
 	const url     = new URL(variantLink.href)
 	url.searchParams.set('plugins', plugins)
-	url.searchParams.set('lang', lang)
+	url.searchParams.delete('lang')
 	variantLink.href = url.href
 	if (!syncLocation) return
 
 	const page = new URL(location.href)
 	page.searchParams.set('plugins', plugins)
-	page.searchParams.set('lang', lang)
+	page.searchParams.delete('lang')
 	history.replaceState(history.state, '', page)
 	window.frameElement?.dispatchEvent(new CustomEvent('demo-variant', {
 		detail: { hash: url.hash, search: page.search }
@@ -354,9 +366,37 @@ async function update()
 	}
 }
 
-sourceLanguage.addEventListener('click', () => {
-	sourceLanguage.ariaChecked = String(sourceLanguage.ariaChecked !== 'true')
-	updateVariant(true)
+function applyCodeLanguage(value: string | null)
+{
+	const selected = ((value === 'ts') || (value === 'html')) ? value : 'js'
+	for (const option of sourceLanguage.querySelectorAll<HTMLInputElement>('input')) {
+		option.checked = option.value === selected
+	}
+}
+
+function readCodeLanguage()
+{
+	try {
+		applyCodeLanguage(localStorage.getItem(codeLanguageKey))
+	}
+	catch {
+		// Use the current selection when browser storage is unavailable.
+	}
+}
+
+sourceLanguage.addEventListener('change', event => {
+	if (!(event.target instanceof HTMLInputElement)) return
+	try {
+		localStorage.setItem(codeLanguageKey, event.target.value)
+	}
+	catch {
+		// The selector still works when browser storage is unavailable.
+	}
+	displayCode(activePlugins())
+})
+window.addEventListener('storage', event => {
+	if ((event.storageArea !== localStorage) || ((event.key !== codeLanguageKey) && (event.key !== null))) return
+	readCodeLanguage()
 	displayCode(activePlugins())
 })
 
@@ -376,6 +416,6 @@ createOptions()
 seedTable()
 toggle.addEventListener('change', togglePlugins)
 variantLink.addEventListener('click', copyVariant)
-sourceLanguage.ariaChecked = String(parameters.get('lang') === 'ts')
-updateVariant()
+readCodeLanguage()
+updateVariant(parameters.has('lang'))
 void update()

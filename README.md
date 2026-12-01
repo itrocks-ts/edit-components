@@ -58,3 +58,6 @@ See [dependency wiring](docs/dependencies.md) for browser activation and replace
 To compose an editor in a browser application, start with the
 [standalone plugin guide](docs/browser-plugins.md). It includes the local demo, the dependency graph and
 the markup and options required by each plugin.
+
+The demo's source viewer supports JavaScript, TypeScript and HTML. The code language stays in the browser and is
+shared with the table and Sync demos on the same origin.
