@@ -8,6 +8,7 @@ import { AutomaticLastRow }  from './automatic-last-row.js'
 import { ComponentControls } from './component-controls.js'
 import { DeleteRows }        from './delete-rows.js'
 import { DynamicRows }       from './dynamic-rows.js'
+import { controlSelector }   from './fields.js'
 import { InsertRow }         from './insert-row.js'
 import { RowNames }          from './row-names.js'
 import { RowSelection }      from './row-selection.js'
@@ -29,7 +30,12 @@ build<HTMLTableElement>('table.component-table[data-row-token]', table =>
 		renumber: (rows, inserting) => names.renumber(rows, inserting),
 		template
 	})
-	const appendRow = new AppendRow({ append: () => dynamicRows.insert(null) })
+	const appendRow = new AppendRow({
+		append: () => {
+			const row = dynamicRows.insert(null)
+			row.querySelector<HTMLElement>(`:scope > [data-component-control] :is(${controlSelector})`)?.focus()
+		}
+	})
 
 	tableByElement(table, {
 		plugins: [

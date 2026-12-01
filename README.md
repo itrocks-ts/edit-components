@@ -17,7 +17,8 @@ please feel free to contact the author of this package.*
 The framework activates the editor for properties such as `@Component() crew: CrewMember[]`.
 Each column uses the same control as a regular form, selected from the property's type and decorators.
 When the form opens, rows appear in the order declared by `@Sort` on the component class.
-Click **+** at the bottom right to append a row. For an empty table, **+** appears in the heading.
+Click **+** at the bottom right to append a row and focus its first editable field.
+For an empty table, **+** appears in the heading.
 The button is hidden while the row actions are open or while the last new row has only default values.
 Focusing or changing a field in the last row appends another row as soon as a field differs from its default.
 The cursor stays in the current field.
