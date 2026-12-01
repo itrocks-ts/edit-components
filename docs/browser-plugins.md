@@ -8,13 +8,14 @@ From the root of a repository clone, with Node.js 24 or later, install the demo 
 
 ```sh
 npm --prefix demo ci
-npm --prefix demo start
+npm run start:demo
 ```
 
 Open the local URL printed by the server. Toggle plugins in the tree to try them on the sample table. In the source
 panel, choose JavaScript or TypeScript and copy the selected code. The demo maps the public import paths to its
-browser build. To use your own HTTP server, run `npm --prefix demo run build` to generate the assets in
-`demo/dist/` from the sources in `demo/src/`, then open `demo/`.
+browser build. To use your own HTTP server, run `npm run build:demo` to generate the assets in
+`demo/dist/` from the sources in `demo/src/`, then open `demo/`. From `demo/`, use `npm run build`
+and `npm start`.
 
 ## Add rows to a plain HTML table
 
