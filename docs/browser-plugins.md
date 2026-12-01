@@ -13,8 +13,8 @@ npm --prefix demo start
 
 Open the local URL printed by the server. Toggle plugins in the tree to try them on the sample table. In the source
 panel, choose JavaScript or TypeScript and copy the selected code. The demo maps the public import paths to its
-browser build. Use `npm --prefix demo run build` to build the demo from `demo/src/` and serve `demo/dist/`
-with your own HTTP server.
+browser build. To use your own HTTP server, run `npm --prefix demo run build` to generate the assets in
+`demo/dist/` from the sources in `demo/src/`, then open `demo/`.
 
 ## Add rows to a plain HTML table
 

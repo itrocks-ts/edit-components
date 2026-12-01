@@ -26,13 +26,12 @@ const browser = await context({
 })
 
 mkdirSync('dist', { recursive: true })
-copyFileSync('src/index.html', 'dist/index.html')
 writeFileSync('dist/demo.css', compile('src/demo.scss').css)
 copyFileSync('../src/selection-arrow.svg', 'dist/selection-arrow.svg')
 copyFileSync('node_modules/prismjs/LICENSE', 'dist/prism-license.txt')
 
 if (process.argv.includes('--serve')) {
-	const { port } = await browser.serve({ host: '127.0.0.1', servedir: 'dist' })
+	const { port } = await browser.serve({ host: '127.0.0.1', servedir: '.' })
 	console.log(`http://127.0.0.1:${port}/`)
 }
 else {
