@@ -16,7 +16,7 @@ const browser = await context({
 		'@itrocks/table': resolve('node_modules/@itrocks/table')
 	},
 	bundle: true,
-	entryPoints: [...front, { in: 'demo.ts', out: 'demo' }],
+	entryPoints: [...front, { in: 'src/demo.ts', out: 'demo' }],
 	external: ['@itrocks/edit-components/*'],
 	format: 'esm',
 	keepNames: true,
@@ -26,12 +26,13 @@ const browser = await context({
 })
 
 mkdirSync('dist', { recursive: true })
-writeFileSync('dist/demo.css', compile('demo.scss').css)
+copyFileSync('src/index.html', 'dist/index.html')
+writeFileSync('dist/demo.css', compile('src/demo.scss').css)
 copyFileSync('../src/selection-arrow.svg', 'dist/selection-arrow.svg')
 copyFileSync('node_modules/prismjs/LICENSE', 'dist/prism-license.txt')
 
 if (process.argv.includes('--serve')) {
-	const { port } = await browser.serve({ host: '127.0.0.1', servedir: '.' })
+	const { port } = await browser.serve({ host: '127.0.0.1', servedir: 'dist' })
 	console.log(`http://127.0.0.1:${port}/`)
 }
 else {

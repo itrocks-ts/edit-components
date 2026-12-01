@@ -337,9 +337,6 @@ async function update()
 		for (const cleanup of editor?.onReset ?? []) {
 			cleanup.call(editor)
 		}
-		for (const row of table.tBodies[0].querySelectorAll('[data-default-row]')) {
-			row.removeAttribute('data-default-row')
-		}
 		table.querySelector('[data-remove-rows]')!.textContent = 'Delete row'
 		editor = mount()
 	}

@@ -54,8 +54,6 @@ export class AutomaticLastRow extends Plugin<Table>
 		editors.set(table, this)
 		this.of.onReset.push(() => editors.delete(table))
 
-		this.rows.onChange.push(() => this.updateMarker())
-		this.updateMarker()
 		this.of.addEventListener(this.rows.body, 'focusin', event => this.updateRow(event.target, false))
 		this.of.addEventListener(this.rows.body, 'input',   event => this.updateRow(event.target, true))
 		this.of.addEventListener(this.rows.body, 'change',  event => this.updateRow(event.target, true))
@@ -114,12 +112,6 @@ export class AutomaticLastRow extends Plugin<Table>
 		}
 	}
 
-	private updateMarker()
-	{
-		const last = this.rows.last
-		last?.toggleAttribute('data-default-row', this.canPurge(last))
-	}
-
 	private updateRow(target: EventTarget | null, editing: boolean)
 	{
 		const last     = this.rows.last
@@ -128,14 +120,8 @@ export class AutomaticLastRow extends Plugin<Table>
 
 		const cell = target.closest(`${this.of.selector} > tbody > tr > [data-component-control]`)
 		const row  = cell?.parentElement
-		if (row === last) {
-			if (this.hasDefaults(last)) {
-				last.toggleAttribute('data-default-row', !last.querySelector<HTMLInputElement>(rowIdentifier)!.value)
-			}
-			else {
-				last.removeAttribute('data-default-row')
-				this.rows.insert(null)
-			}
+		if ((row === last) && !this.hasDefaults(last)) {
+			this.rows.insert(null)
 		}
 		else if (
 			editing

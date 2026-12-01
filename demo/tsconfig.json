@@ -11,5 +11,5 @@
 		"target": "es2022",
 		"types": []
 	},
-	"include": ["demo.ts", "prism.d.ts"]
+	"include": ["src"]
 }

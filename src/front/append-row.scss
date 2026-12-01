@@ -21,7 +21,6 @@ table.component-table:not([data-component-output]) {
 
 	&:has(> tbody > tr) > thead > tr > .component-column-toggle > [data-insert-row=last],
 	> tbody > tr:not(:last-child) > .component-column-toggle > [data-insert-row=last],
-	> tbody > tr[data-default-row] > .component-column-toggle > [data-insert-row=last],
 	&:has(> thead > tr > .component-column-toggle > [aria-expanded=true])
 		> tbody > tr > .component-column-toggle > [data-insert-row=last] {
 		display: none;

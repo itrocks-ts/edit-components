@@ -1,7 +1,5 @@
 # Standalone browser plugins
 
-[Open the local browser demo](../demo/index.html)
-
 *This documentation was written by an artificial intelligence and may contain errors or approximations.
 It has not yet been fully reviewed by a human. If anything seems unclear or incomplete,
 please feel free to contact the author of this package.*
@@ -15,7 +13,8 @@ npm --prefix demo start
 
 Open the local URL printed by the server. Toggle plugins in the tree to try them on the sample table. In the source
 panel, choose JavaScript or TypeScript and copy the selected code. The demo maps the public import paths to its
-browser build. Use `npm --prefix demo run build` to build the demo assets.
+browser build. Use `npm --prefix demo run build` to build the demo from `demo/src/` and serve `demo/dist/`
+with your own HTTP server.
 
 ## Add rows to a plain HTML table
 
