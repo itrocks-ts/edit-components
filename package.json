@@ -81,5 +81,5 @@
 		"start:demo": "npm --prefix demo start",
 		"test": "npm run build && node --test --test-isolation=none test/*.test.js"
 	},
-	"version": "0.8.0"
+	"version": "0.8.1"
 }
