@@ -39,7 +39,7 @@ test('renders one-based sorted rows with editable fields, row ids and an empty r
 	assert.match(html, /name="lines\.2\.id" value="14"/)
 	assert.match(html, /name="lines\.1\.label"[^>]*value="First"/)
 	assert.match(html, /name="lines\.2\.order"[^>]*value="10"/)
-	assert.match(html, /name="lines\._present" value="1"/)
+	assert.match(html, /type="hidden" name="lines\[\]" value=""/)
 	assert.match(html, /<\/table>\s*<template>[\s\S]+name="lines\.__itrocks_row_1__\.order"/)
 	assert.doesNotMatch(html, /name="[^"]+\.owner"/)
 	assert.deepEqual(rows, [later, first])
@@ -48,6 +48,7 @@ test('renders one-based sorted rows with editable fields, row ids and an empty r
 test('renders columns and an add button for an empty collection', async () => {
 	const html = await editComponents([], Row, { id: 'lines', name: 'lines' })
 	assert.match(html, /<th scope="col">Label<\/th>/i)
+	assert.match(html, /type="hidden" name="lines\[\]" value=""/)
 	assert.match(html, /<button type="button" data-insert-row="first" aria-label="Insert first row"/)
 	assert.match(html,
 		/<th class="component-column-toggle"[^>]*>[^]*?data-insert-row="last" aria-label="Insert first row"/)

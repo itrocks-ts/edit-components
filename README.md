@@ -43,10 +43,10 @@ Pass the current component objects, their class, and the parent field's HTML `id
 with an optional plain-text `caption`. Use the `id` and `name` returned by `controlField` in
 [`@itrocks/form-controls`](https://github.com/itrocks-ts/form-controls).
 
-Row field names follow the visible positions, starting at one, for example `crew.1.job`. A hidden
-`crew._present` signals that the collection was submitted, including when all its rows were removed.
-An existing row submits its ID as `crew.1.id`. For a recursive component type, save and reopen the
-form to add a further level under a new row.
+Row field names follow the visible positions, starting at one, for example `crew.1.job`.
+An existing row submits its ID as `crew.1.id`. A hidden field named `crew[]` with an empty value
+represents an empty collection when the form includes no row fields for it. For a recursive component type,
+save and reopen the form to add a further level under a new row.
 
 `outputComponents(values, type, propertyOutput)` displays the same sorted rows and columns in a read-only table.
 The callback renders each value using the application’s normal output rules.

@@ -14,7 +14,19 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 
 export type ComponentCollectionField = { caption?: string, id: string, name: string }
 
+export type EditComponentsDependencies = {
+	emptyCollectionField: (name: string) => { name: string, value: string }
+}
+
+const depends: EditComponentsDependencies = {
+	emptyCollectionField: name => ({ name: name + '[]', value: '' })
+}
 const templateTypes = new AsyncLocalStorage<readonly Type[]>()
+
+export function editComponentsDependsOn(dependencies: Partial<EditComponentsDependencies>)
+{
+	Object.assign(depends, dependencies)
+}
 
 async function sortValue(object: object, path: string[])
 {
@@ -72,6 +84,7 @@ export async function editComponents<T extends object>(
 
 	const columns     = componentColumns(type)
 	const appendRow   = escapeHtml(tr('Add row'))
+	const emptyField  = depends.emptyCollectionField(field.name)
 	const insertAfter = escapeHtml(tr('Insert row after'))
 	const selectRow   = escapeHtml(tr('Select row'))
 	const rowToken    = '__itrocks_row_' + field.name.split('.').length + '__'
@@ -94,9 +107,9 @@ export async function editComponents<T extends object>(
 	return new Template({
 		caption:     field.caption && escapeHtml(field.caption),
 		columns,
+		emptyField:  { name: escapeHtml(emptyField.name), value: escapeHtml(emptyField.value) },
 		id:          field.id,
 		insertFirst: escapeHtml(tr('Insert first row')),
-		name:        field.name,
 		readOnly:    false,
 		removeRow:   escapeHtml(tr('Delete 1 row')),
 		removeRows:  escapeHtml(tr('Delete $1 rows', ['%count%'])),

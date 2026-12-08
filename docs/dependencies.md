@@ -6,7 +6,9 @@ please feel free to contact the author of this package.*
 
 The framework binds the edit and read-only renderers through
 `initCoreTransformers({ editComponents, outputComponents })`. To replace the UI, bind a renderer with the same
-signature and submit dotted row paths with the collection marker and existing row IDs.
+signature. To change only the hidden field used for empty collections, call
+`editComponentsDependsOn({ emptyCollectionField })`. The function receives the collection's field name and
+returns the hidden input's `name` and `value`.
 
 Import `@itrocks/edit-components/build.js` in the browser entry. It uses `@itrocks/build` to
 activate tables on initial load and when a form is inserted dynamically, and loads
