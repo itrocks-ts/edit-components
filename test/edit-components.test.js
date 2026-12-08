@@ -3,6 +3,7 @@ const test = require('node:test')
 const { controlField, numberControl, textControl } = require('@itrocks/form-controls')
 const { EDIT, HTML, setPropertyTypeTransformer } = require('@itrocks/transformer')
 const { editComponents, outputComponents } = require('@itrocks/edit-components')
+const { ReadOnly } = require('@itrocks/read-only')
 const { Row } = require('./fixture')
 
 setPropertyTypeTransformer(Number, HTML, EDIT, (value, target, property, scope) =>
@@ -65,4 +66,45 @@ test('renders sorted component values in the same columns without editing contro
 	assert.match(html, /<td\s*>First<\/td>[\s\S]*<td\s*>2<\/td>[\s\S]*<td\s*>Later<\/td>[\s\S]*<td\s*>10<\/td>/)
 	assert.doesNotMatch(html, /<input|<button|<tfoot|component-column-toggle|data-component-control|row-insertion/)
 	assert.doesNotMatch(html, /data-additional-column|row-selection|<th[^>]*>Owner/i)
+})
+
+test('renders read-only component cells without registering them as editable controls', async () => {
+	const { File } = require('@itrocks/class-file')
+	class ReadOnlyRow extends Row {}
+	File(require.resolve('./fixture'))(ReadOnlyRow)
+	ReadOnly()(ReadOnlyRow.prototype, 'label')
+
+	const row = Object.assign(new ReadOnlyRow(), { label: 'Assigned value' })
+	const html = await editComponents([row], ReadOnlyRow, { id: 'lines', name: 'lines' })
+	assert.match(html, /<td\s*><div data-read-only id="lines\.1\.label">Assigned value<\/div><\/td>/)
+	assert.doesNotMatch(html, /name="lines\.[^"]+\.label"/)
+	assert.match(html, /data-component-control\s*><input[^>]*name="lines\.1\.order"/)
+})
+
+test('omits invisible component columns and omits conditional controls in matching rows', async () => {
+	const { File } = require('@itrocks/class-file')
+	const { Hidden, hiddenOf, Invisible, invisibleOf, visibilityOf } = require('@itrocks/property-view')
+	const { HTML, OUTPUT } = require('@itrocks/transformer')
+	class VisibilityRow extends Row {}
+	File(require.resolve('./fixture'))(VisibilityRow)
+	Invisible(HTML, OUTPUT)(VisibilityRow.prototype, 'order')
+	Invisible(HTML, EDIT, OUTPUT, 'if_empty')(VisibilityRow.prototype, 'label')
+	Hidden(HTML, EDIT, OUTPUT)(VisibilityRow.prototype, 'order')
+	const first = Object.assign(new VisibilityRow, { label: '', order: 2 })
+	const later = Object.assign(new VisibilityRow, { label: 'Later', order: 10 })
+	const field = { id: 'lines', name: 'lines' }
+	assert.deepEqual(hiddenOf(first, 'order'), [{ formats: [HTML], actions: [EDIT, OUTPUT] }])
+	assert.deepEqual(invisibleOf(first, 'order'), [{ formats: [HTML], actions: [OUTPUT] }])
+	assert.equal(visibilityOf(first, 'order', HTML, EDIT), 'hidden')
+	assert.equal(visibilityOf(first, 'order', HTML, OUTPUT), 'invisible')
+	assert.equal(visibilityOf(first, 'label', HTML, OUTPUT), 'visible')
+	assert.equal(await visibilityOf(first, 'label', HTML, OUTPUT, () => Promise.resolve('')), 'invisible')
+	const edited = await editComponents([first, later], VisibilityRow, field)
+
+	assert.doesNotMatch(edited, /name="lines\.1\.label"/)
+	assert.match(edited, /name="lines\.2\.label"[^>]*value="Later"/)
+	assert.match(edited, /<th scope="col">Order<\/th>/i)
+	const output = await outputComponents([first, later], VisibilityRow, async (row, key) => row[key] || 'fallback')
+	assert.doesNotMatch(output, /<th scope="col">Order<\/th>|fallback/i)
+	assert.match(output, /<th scope="col">Label<\/th>[\s\S]*Later/i)
 })

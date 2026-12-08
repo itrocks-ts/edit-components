@@ -4,11 +4,15 @@ import { escapeHtml }        from '@itrocks/form-controls'
 import { renderControl }     from '@itrocks/form-controls'
 import { displayOf }         from '@itrocks/property-view'
 import { displayOrderOf }    from '@itrocks/property-view'
+import { visibilityOf }      from '@itrocks/property-view'
+import { readOnlyOf }        from '@itrocks/read-only'
 import { ReflectClass }      from '@itrocks/reflect'
 import { Reverse }           from '@itrocks/sort'
 import { sortOf }            from '@itrocks/sort'
 import { MayEntity }         from '@itrocks/storage'
 import { Template }          from '@itrocks/template'
+import { EDIT, HTML, OUTPUT } from '@itrocks/transformer'
+import type { Direction }     from '@itrocks/transformer'
 import { tr }                from '@itrocks/translate'
 import { AsyncLocalStorage } from 'node:async_hooks'
 
@@ -66,11 +70,12 @@ async function sortedRows<T extends object>(values: readonly T[], type: Type<T>)
 	return rows.map(row => row.value)
 }
 
-function componentColumns<T extends object>(type: Type<T>)
+function componentColumns<T extends object>(type: Type<T>, action: Direction)
 {
 	const properties = new ReflectClass(type).propertyNames
 	return displayOrderOf(type)
 		.filter(property => (property !== 'id') && properties.includes(property) && !compositeOf(type, property))
+		.filter(property => visibilityOf(type, property, HTML, action) !== 'invisible')
 		.map(name => ({ caption: escapeHtml(tr(displayOf(type, name))), name }))
 }
 
@@ -82,22 +87,33 @@ export async function editComponents<T extends object>(
 	// Stop expanding the blank-row template when a component type repeats.
 	if (ancestors.includes(type)) return ''
 
-	const columns     = componentColumns(type)
+	const columns     = componentColumns(type, EDIT)
 	const appendRow   = escapeHtml(tr('Add row'))
 	const emptyField  = depends.emptyCollectionField(field.name)
 	const insertAfter = escapeHtml(tr('Insert row after'))
 	const selectRow   = escapeHtml(tr('Select row'))
 	const rowToken    = '__itrocks_row_' + field.name.split('.').length + '__'
 	const rows        = await sortedRows(values, type)
-	const row         = async (value: MayEntity<T>, index: number | string) => {
+
+	const row = async (value: MayEntity<T>, index: number | string) => {
 		const prefix = field.name + '.' + index
 		return {
 			appendRow,
-			cells:      await Promise.all(columns.map(async ({ name }) => ({
-				content: await renderControl<T>(value, name, prefix),
-				editable: true
-			}))),
-			identifier: ('id' in value) && value.id ? escapeHtml(value.id) : '',
+			cells: await Promise.all(columns.map(async ({ name }) => {
+				if ((await visibilityOf<T>(value, name, HTML, EDIT, () => value[name])) === 'invisible') {
+					return {
+						content:  '',
+						editable: false
+					}
+				}
+				return {
+					content:  await renderControl<T>(value, name, prefix),
+					editable: !readOnlyOf(value, name)
+				}
+			})),
+			identifier: (('id' in value) && value.id)
+				? escapeHtml(value.id)
+				: '',
 			insertAfter,
 			prefix,
 			selectRow: selectRow + ' ' + index
@@ -127,14 +143,16 @@ export async function outputComponents<T extends object>(
 	values: readonly MayEntity<T>[], type: Type<T>, propertyOutput: (object: T, property: keyof T) => Promise<string>
 ): Promise<string>
 {
-	const columns = componentColumns(type)
+	const columns = componentColumns(type, OUTPUT)
 	const rows    = await sortedRows(values, type)
 	return new Template({
 		columns,
 		readOnly: true,
 		rows: await Promise.all(rows.map(async value => ({
 			cells: await Promise.all(columns.map(async ({ name }) => ({
-				content:  await propertyOutput(value, name),
+				content:  ((await visibilityOf<T>(value, name, HTML, OUTPUT, () => value[name])) === 'invisible')
+					? ''
+					: await propertyOutput(value, name),
 				editable: false
 			}))),
 			selectRow: ''

@@ -11,6 +11,7 @@
 		"@itrocks/form-controls": "latest",
 		"@itrocks/plugin": "latest",
 		"@itrocks/property-view": "latest",
+		"@itrocks/read-only": "latest",
 		"@itrocks/reflect": "latest",
 		"@itrocks/sort": "latest",
 		"@itrocks/storage": "latest",
