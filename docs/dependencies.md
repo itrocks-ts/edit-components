@@ -11,6 +11,6 @@ signature. To change only the hidden field used for empty collections, call
 returns the hidden input's `name` and `value`.
 
 Import `@itrocks/edit-components/build.js` in the browser entry. It uses `@itrocks/build` to
-activate tables on initial load and when a form is inserted dynamically, and loads
+activate tables and sub-fields on initial load and when a form is inserted dynamically, and loads
 `edit-components.css` when needed. Load the browser registrations from `@itrocks/form-controls`
 for controls that need JavaScript, such as date pickers and object suggestions.

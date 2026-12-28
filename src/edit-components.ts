@@ -1,22 +1,33 @@
-import { Type }              from '@itrocks/class-type'
-import { compositeOf }       from '@itrocks/composition'
-import { escapeHtml }        from '@itrocks/form-controls'
-import { renderControl }     from '@itrocks/form-controls'
-import { displayOf }         from '@itrocks/property-view'
-import { displayOrderOf }    from '@itrocks/property-view'
-import { visibilityOf }      from '@itrocks/property-view'
-import { readOnlyOf }        from '@itrocks/read-only'
-import { ReflectClass }      from '@itrocks/reflect'
-import { Reverse }           from '@itrocks/sort'
-import { sortOf }            from '@itrocks/sort'
-import { MayEntity }         from '@itrocks/storage'
-import { Template }          from '@itrocks/template'
-import { EDIT, HTML, OUTPUT } from '@itrocks/transformer'
-import type { Direction }     from '@itrocks/transformer'
-import { tr }                from '@itrocks/translate'
-import { AsyncLocalStorage } from 'node:async_hooks'
+import { Type }                     from '@itrocks/class-type'
+import { compositeOf }              from '@itrocks/composition'
+import { escapeHtml }               from '@itrocks/form-controls'
+import { formControl }              from '@itrocks/form-controls'
+import { renderControl }            from '@itrocks/form-controls'
+import { displayOf }                from '@itrocks/property-view'
+import { displayOrderOf }           from '@itrocks/property-view'
+import { SubFields }                from '@itrocks/property-view'
+import type { SubFormPresentation } from '@itrocks/property-view'
+import type { SubTable }            from '@itrocks/property-view'
+import { visibilityOf }             from '@itrocks/property-view'
+import { readOnlyOf }               from '@itrocks/read-only'
+import { ReflectClass }             from '@itrocks/reflect'
+import { Reverse }                  from '@itrocks/sort'
+import { sortOf }                   from '@itrocks/sort'
+import { MayEntity }                from '@itrocks/storage'
+import { HtmlResponse }             from '@itrocks/template'
+import { Template }                 from '@itrocks/template'
+import { EDIT, HTML, OUTPUT }       from '@itrocks/transformer'
+import type { Direction }           from '@itrocks/transformer'
+import { tr }                       from '@itrocks/translate'
+import { AsyncLocalStorage }        from 'node:async_hooks'
 
-export type ComponentCollectionField = { caption?: string, id: string, name: string }
+export type ComponentCollectionField = {
+	caption?:      string
+	id:            string
+	name:          string
+	presentation?: SubFormPresentation
+	property?:     string
+}
 
 export type EditComponentsDependencies = {
 	emptyCollectionField: (name: string) => { name: string, value: string }
@@ -79,16 +90,25 @@ function componentColumns<T extends object>(type: Type<T>, action: Direction)
 		.map(name => ({ caption: escapeHtml(tr(displayOf(type, name))), name }))
 }
 
+export function editComponents<T extends object>(
+	values: readonly MayEntity<T>[], type: Type<T>, field: ComponentCollectionField & { presentation?: typeof SubTable }
+): Promise<string>
+
+export function editComponents<T extends object>(
+	values: readonly MayEntity<T>[], type: Type<T>, field: ComponentCollectionField
+): Promise<string | HtmlResponse>
+
 export async function editComponents<T extends object>(
 	values: readonly MayEntity<T>[], type: Type<T>, field: ComponentCollectionField
-): Promise<string>
+): Promise<string | HtmlResponse>
 {
 	const ancestors = templateTypes.getStore() ?? []
 	// Stop expanding the blank-row template when a component type repeats.
 	if (ancestors.includes(type)) return ''
 
+	const fields      = field.presentation === SubFields
+	const appendRow   = escapeHtml(tr(fields ? 'Add' : 'Add row'))
 	const columns     = componentColumns(type, EDIT)
-	const appendRow   = escapeHtml(tr('Add row'))
 	const emptyField  = depends.emptyCollectionField(field.name)
 	const insertAfter = escapeHtml(tr('Insert row after'))
 	const selectRow   = escapeHtml(tr('Select row'))
@@ -97,31 +117,42 @@ export async function editComponents<T extends object>(
 
 	const row = async (value: MayEntity<T>, index: number | string) => {
 		const prefix = field.name + '.' + index
+		const cells  = await Promise.all(columns.map(async ({ name }) => {
+			const visibility = await visibilityOf<T>(value, name, HTML, EDIT, () => value[name])
+			if (visibility === 'invisible') {
+				return { content: '', editable: false }
+			}
+			return {
+				collection: field.name,
+				content:    fields
+					? await formControl(await value[name], value, name, { prefix })
+					: await renderControl<T>(value, name, prefix),
+				edit:       true,
+				editable:   !readOnlyOf(value, name),
+				index,
+				output:     false,
+				property:   (field.property ?? field.name) + '.' + String(name)
+			}
+		}))
 		return {
 			appendRow,
-			cells: await Promise.all(columns.map(async ({ name }) => {
-				if ((await visibilityOf<T>(value, name, HTML, EDIT, () => value[name])) === 'invisible') {
-					return {
-						content:  '',
-						editable: false
-					}
-				}
-				return {
-					content:  await renderControl<T>(value, name, prefix),
-					editable: !readOnlyOf(value, name)
-				}
-			})),
+			cells:      fields ? cells.filter(cell => cell.content) : cells,
+			collection: field.name,
+			index,
 			identifier: (('id' in value) && value.id)
 				? escapeHtml(value.id)
 				: '',
 			insertAfter,
 			prefix,
-			selectRow: selectRow + ' ' + index
+			remove:     fields && escapeHtml(tr('Delete')),
+			selectRow:  selectRow + ' ' + index
 		}
 	}
 
-	return new Template({
+	const template = new Template({
+		appendRow,
 		caption:     field.caption && escapeHtml(field.caption),
+		collection:  field.name,
 		columns,
 		emptyField:  { name: escapeHtml(emptyField.name), value: escapeHtml(emptyField.value) },
 		id:          field.id,
@@ -136,27 +167,73 @@ export async function editComponents<T extends object>(
 		selectRow,
 		selectRows:  escapeHtml(tr('Select rows')),
 		template:    await templateTypes.run([...ancestors, type], () => row(new type, rowToken))
-	}).parseFile(__dirname + '/edit-components.html')
+	})
+	return fields
+		? renderFields(template)
+		: template.parseFile(__dirname + '/edit-components.html')
 }
 
-export async function outputComponents<T extends object>(
-	values: readonly MayEntity<T>[], type: Type<T>, propertyOutput: (object: T, property: keyof T) => Promise<string>
+export function outputComponents<T extends object>(
+	values:         readonly MayEntity<T>[],
+	type:           Type<T>,
+	propertyOutput: (object: T, property: keyof T) => Promise<string>,
+	field?:         ComponentCollectionField & { presentation?: typeof SubTable }
 ): Promise<string>
+export function outputComponents<T extends object>(
+	values:         readonly MayEntity<T>[],
+	type:           Type<T>,
+	propertyOutput: (object: T, property: keyof T) => Promise<string>,
+	field?:         ComponentCollectionField
+): Promise<string | HtmlResponse>
+export async function outputComponents<T extends object>(
+	values:         readonly MayEntity<T>[],
+	type:           Type<T>,
+	propertyOutput: (object: T, property: keyof T) => Promise<string>,
+	field?:         ComponentCollectionField
+): Promise<string | HtmlResponse>
 {
 	const columns = componentColumns(type, OUTPUT)
+	const fields  = field?.presentation === SubFields
 	const rows    = await sortedRows(values, type)
-	return new Template({
+
+	const template = new Template({
 		columns,
 		readOnly: true,
-		rows: await Promise.all(rows.map(async value => ({
-			cells: await Promise.all(columns.map(async ({ name }) => ({
-				content:  ((await visibilityOf<T>(value, name, HTML, OUTPUT, () => value[name])) === 'invisible')
-					? ''
-					: await propertyOutput(value, name),
-				editable: false
-			}))),
-			selectRow: ''
-		}))),
+		rowToken: false,
+		rows:     await Promise.all(rows.map(async (value, index) => {
+			const cells = await Promise.all(columns.map(async ({ caption, name }) => {
+				const visibility = await visibilityOf<T>(value, name, HTML, OUTPUT, () => value[name])
+				if (visibility === 'invisible') {
+					return { content: '', editable: false }
+				}
+				return {
+					caption,
+					collection: '',
+					content:    await propertyOutput(value, name),
+					edit:       false,
+					editable:   false,
+					index:      index + 1,
+					output:     true,
+					property:   field && ((field.property ?? field.name) + '.' + String(name))
+				}
+			}))
+			return {
+				cells:     fields ? cells.filter(cell => cell.property) : cells,
+				remove:    false,
+				selectRow: ''
+			}
+		})),
 		selectRow: ''
-	}).parseFile(__dirname + '/table.html')
+	})
+	return fields
+		? renderFields(template)
+		: template.parseFile(__dirname + '/table.html')
+}
+
+async function renderFields(template: Template)
+{
+	// Let the enclosing page load assets required by the controls, including those in the blank row.
+	template.included = true
+	const html        = await template.parseFile(__dirname + '/fields.html')
+	return new HtmlResponse(html, ...template.addLinks)
 }

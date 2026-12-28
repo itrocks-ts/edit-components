@@ -3,6 +3,7 @@ const test = require('node:test')
 const { controlField, numberControl, textControl } = require('@itrocks/form-controls')
 const { EDIT, HTML, setPropertyTypeTransformer } = require('@itrocks/transformer')
 const { editComponents, outputComponents } = require('@itrocks/edit-components')
+const { SubFields } = require('@itrocks/property-view')
 const { ReadOnly } = require('@itrocks/read-only')
 const { Row } = require('./fixture')
 
@@ -54,6 +55,25 @@ test('renders columns and an add button for an empty collection', async () => {
 	assert.match(html,
 		/<th class="component-column-toggle"[^>]*>[^]*?data-insert-row="last" aria-label="Insert first row"/)
 	assert.doesNotMatch(html, /<label|aria-labelledby|name="lines\.1\./)
+})
+
+test('renders all sorted sub-fields with one-based names, stable paths and an empty collection marker', async () => {
+	const rows  = [Object.assign(new Row(), { id: 8, label: 'Later', order: 2 }), new Row()]
+	const field = { id: 'lines', name: 'lines', presentation: SubFields }
+	const edit  = await editComponents(rows, Row, field)
+	const view  = await outputComponents(rows, Row, async (row, key) => String(row[key]), field)
+
+	for (const { html } of [edit, view]) {
+		assert.doesNotMatch(html, /<table|lines\.owner/)
+		assert.match(html, /data-property="lines\.label" data-index="1"/)
+		assert.match(html, /data-property="lines\.order" data-index="2"/)
+	}
+	assert.match(edit.html, /name="lines\.2\.id" value="8"/)
+	assert.match(edit.html, /name="lines\.2\.label"[^>]*value="Later"/)
+	assert.match(edit.html, /name="lines\[\]"/)
+	assert.match(edit.html, /name="lines\.__itrocks_row_1__\.label"/)
+	assert.match(view.html, /<label>Label<\/label><div>Later<\/div>/i)
+	assert.doesNotMatch(view.html, /<button|<input|<template/)
 })
 
 test('renders sorted component values in the same columns without editing controls', async () => {

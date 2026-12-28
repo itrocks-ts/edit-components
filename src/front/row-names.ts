@@ -30,7 +30,7 @@ export class RowNames
 		}
 	}
 
-	private renameFields(root: DocumentFragment | HTMLElement, from: string, to: string)
+	renameFields(root: DocumentFragment | HTMLElement, from: string, to: string)
 	{
 		for (const element of root.querySelectorAll('[name], [data-field-name], template')) {
 			for (const attribute of ['name', 'data-field-name']) {

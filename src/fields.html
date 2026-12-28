@@ -1,0 +1,18 @@
+<!--rows-->
+{./field-row.html}
+<!--end-->
+<!--rowToken?-->
+<li class="component-add" data-collection="{collection}" data-row-token="{rowToken}">
+	<label for="{id}-add">{?caption}</label>
+	<div>
+		<button type="button" id="{id}-add" data-form-action data-add-component
+			aria-label="{appendRow}" title="{appendRow}">+</button>
+		<input type="hidden" name="{emptyField.name}" value="{emptyField.value}">
+		<template>
+			<!--template-->
+			{./field-row.html}
+			<!--end-->
+		</template>
+	</div>
+</li>
+<!--end-->

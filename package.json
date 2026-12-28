@@ -19,7 +19,7 @@
 		"@itrocks/template": "latest",
 		"@itrocks/translate": "latest"
 	},
-	"description": "Displays and edits collections of component objects in a table",
+	"description": "Displays and edits collections of component objects as tables or form fields",
 	"devDependencies": {
 		"@itrocks/class-file": "latest",
 		"@itrocks/transformer": "latest",
@@ -77,10 +77,10 @@
 		"url": "git+https://github.com/itrocks-ts/edit-components.git"
 	},
 	"scripts": {
-		"build": "tsc && tsc -p src/front && node -e \"const fs=require('node:fs'); for(const name of ['edit-components.html','row.html','table.html']) fs.copyFileSync('src/'+name,'cjs/'+name); fs.copyFileSync('src/selection-arrow.svg','selection-arrow.svg')\" && sass --no-source-map src/edit-components.scss:edit-components.css",
+		"build": "tsc && tsc -p src/front && node -e \"const fs=require('node:fs'); for(const name of ['edit-components.html','field-row.html','fields.html','row.html','table.html']) fs.copyFileSync('src/'+name,'cjs/'+name); fs.copyFileSync('src/selection-arrow.svg','selection-arrow.svg')\" && sass --no-source-map src/edit-components.scss:edit-components.css",
 		"build:demo": "npm --prefix demo run build",
 		"start:demo": "npm --prefix demo start",
 		"test": "npm run build && node --test --test-isolation=none test/*.test.js"
 	},
-	"version": "0.9.0"
+	"version": "0.10.0"
 }

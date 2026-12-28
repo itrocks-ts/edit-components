@@ -6,7 +6,7 @@
 
 # edit-components
 
-Displays and edits collections of component objects in a table.
+Displays and edits collections of component objects as tables or form fields.
 
 *This documentation was written by an artificial intelligence and may contain errors or approximations.
 It has not yet been fully reviewed by a human. If anything seems unclear or incomplete,
@@ -15,6 +15,14 @@ please feel free to contact the author of this package.*
 ## Usage
 
 The framework activates the editor for properties such as `@Component() crew: CrewMember[]`.
+Use `@SubForm(SubFields)` from `@itrocks/property-view` to display each item as consecutive fields in the
+parent property list. Each field has a stable property path such as `notes.text` and a one-based `data-index`.
+Click **+** to add an item and focus its first editable field. Click **Delete** below an item to remove it.
+Save the parent form to apply the changes. The output view shows the fields without the buttons.
+
+### Table
+
+The default presentation is `SubTable`.
 Each column uses the same control as a regular form, selected from the property's type and decorators.
 When the form opens, rows appear in the order declared by `@Sort` on the component class.
 Click **+** at the bottom right to append a row and focus its first editable field.
@@ -38,7 +46,7 @@ With no rows selected, the actions stay visible while the pointer is inside the 
 
 ## API
 
-`editComponents(values, type, field)` renders the table fragment asynchronously.
+`editComponents(values, type, field)` renders the collection asynchronously.
 Pass the current component objects, their class, and the parent field's HTML `id` and `name`,
 with an optional plain-text `caption`. Use the `id` and `name` returned by `controlField` in
 [`@itrocks/form-controls`](https://github.com/itrocks-ts/form-controls).
@@ -48,8 +56,12 @@ An existing row submits its ID as `crew.1.id`. A hidden field named `crew[]` wit
 represents an empty collection when the form includes no row fields for it. For a recursive component type,
 save and reopen the form to add a further level under a new row.
 
-`outputComponents(values, type, propertyOutput)` displays the same sorted rows and columns in a read-only table.
+`outputComponents(values, type, propertyOutput, field?)` displays the sorted values in read-only form.
 The callback renders each value using the application’s normal output rules.
+
+Both functions return table markup by default. Pass `presentation: SubFields` in `field` to receive an
+`HtmlResponse` containing list items and the controls' asset dependencies. Set `field.property` to the property
+name when it differs from the HTML field name.
 
 See [dependency wiring](docs/dependencies.md) for browser activation and replacement.
 

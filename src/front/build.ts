@@ -12,10 +12,17 @@ import { controlSelector }   from './fields.js'
 import { InsertRow }         from './insert-row.js'
 import { RowNames }          from './row-names.js'
 import { RowSelection }      from './row-selection.js'
+import { subFields }         from './sub-fields.js'
 
-const editors = new WeakSet<HTMLTableElement>()
+const editors = new WeakSet<HTMLElement>()
 
-build('table.component-table', () => loadCss('/@itrocks/edit-components/edit-components.css'))
+build('table.component-table, li.component-add', () => loadCss('/@itrocks/edit-components/edit-components.css'))
+
+build<HTMLElement>('li.component-add[data-row-token]', add => {
+	if (editors.has(add)) return
+	editors.add(add)
+	subFields(add)
+})
 
 build<HTMLTableElement>('table.component-table[data-row-token]', table =>
 {

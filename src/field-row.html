@@ -1,0 +1,16 @@
+<template><!--BEGIN-->
+<!--cells-->
+<li data-property="{property}" data-index="{index}" data-if="{collection}" data-collection="{collection}" data-end>
+	<!--edit?-->{content}<!--end-->
+	<!--output?--><label>{caption}</label><div>{content}</div><!--end-->
+</li>
+<!--end-->
+<!--remove?-->
+<li class="component-remove" data-collection="{collection}" data-index="{index}">
+	<div>
+		<input type="hidden" name="{prefix}.id" value="{identifier}">
+		<button type="button" data-form-action data-remove-component>{remove}</button>
+	</div>
+</li>
+<!--end-->
+<!--END--></template>

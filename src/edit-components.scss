@@ -5,6 +5,21 @@
 @use 'front/insert-row';
 @use 'front/row-selection';
 
+ul.object.properties > li:is(.component-add, .component-remove) {
+	> div {
+		grid-column: -2 / -1;
+		padding-block: .25rem;
+	}
+
+	> div > button {
+		cursor: pointer;
+	}
+}
+
+ul.object.properties > li.component-remove > div {
+	text-align: end;
+}
+
 table.component-table:not([data-component-output]) {
 	border: 0;
 	max-inline-size: 100%;
