@@ -37,6 +37,10 @@ table.component-table:not([data-component-output]) {
 		}
 	}
 
+	&[data-fixed-rows] > :is(thead, tbody) > tr > :last-child {
+		border-inline-end: 1px solid #ddd;
+	}
+
 	> :is(thead, tbody) > tr > :first-child {
 		border-inline-start: 1px solid #ddd;
 	}
@@ -93,6 +97,10 @@ table.component-table {
 
 	> tbody > tr > td {
 		padding: 0;
+
+		&[data-read-only], &:has(> [data-read-only]) {
+			padding-inline: .5em;
+		}
 	}
 
 	&[data-component-output] {
@@ -127,7 +135,11 @@ table.component-table {
 	}
 }
 
-article ul.object.properties > li > div:has(> table.component-table[data-component-output]) {
+ul.object.properties > li[data-full-width] > div > table.component-table {
+	inline-size: 100%;
+}
+
+article ul.object.properties > li > div:where(:has(> table.component-table[data-component-output])) {
 	background: transparent;
 	border: 0;
 	padding: 0;

@@ -1,7 +1,8 @@
 <template><!--BEGIN-->
 <tr>
 	<!--cells-->
-	<td data-if="{editable}" class="form-control" data-component-control data-end>{content}</td>
+	<td data-if="{editable}" class="form-control" data-component-control data-end
+		data-if="{?readOnlyId}" data-read-only id="{readOnlyId}" data-end>{content}</td>
 	<!--end-->
 	<!--insertAfter?-->
 	<td class="row-insertion" data-additional-column>

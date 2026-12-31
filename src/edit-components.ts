@@ -1,11 +1,16 @@
 import { Type }                     from '@itrocks/class-type'
 import { compositeOf }              from '@itrocks/composition'
+import { controlField }             from '@itrocks/form-controls'
 import { escapeHtml }               from '@itrocks/form-controls'
 import { formControl }              from '@itrocks/form-controls'
 import { renderControl }            from '@itrocks/form-controls'
 import { displayOf }                from '@itrocks/property-view'
 import { displayOrderOf }           from '@itrocks/property-view'
+import { fullWidthOf }              from '@itrocks/property-view'
+import { labelOf }                  from '@itrocks/property-view'
+import { labelTextOf }              from '@itrocks/property-view'
 import { SubFields }                from '@itrocks/property-view'
+import { SubFixedTable }            from '@itrocks/property-view'
 import type { SubFormPresentation } from '@itrocks/property-view'
 import type { SubTable }            from '@itrocks/property-view'
 import { visibilityOf }             from '@itrocks/property-view'
@@ -28,6 +33,8 @@ export type ComponentCollectionField = {
 	presentation?: SubFormPresentation
 	property?:     string
 }
+
+type ComponentTableField = ComponentCollectionField & { presentation?: typeof SubFixedTable | typeof SubTable }
 
 export type EditComponentsDependencies = {
 	emptyCollectionField: (name: string) => { name: string, value: string }
@@ -81,17 +88,22 @@ async function sortedRows<T extends object>(values: readonly T[], type: Type<T>)
 	return rows.map(row => row.value)
 }
 
-function componentColumns<T extends object>(type: Type<T>, action: Direction)
+function componentColumns<T extends object>(type: Type<T>, action: Direction, fields: boolean)
 {
 	const properties = new ReflectClass(type).propertyNames
 	return displayOrderOf(type)
 		.filter(property => (property !== 'id') && properties.includes(property) && !compositeOf(type, property))
 		.filter(property => visibilityOf(type, property, HTML, action) !== 'invisible')
-		.map(name => ({ caption: escapeHtml(tr(displayOf(type, name))), name }))
+		.map(name => ({
+			caption:   escapeHtml(tr(fields ? labelTextOf(type, name) : displayOf(type, name))),
+			fullWidth: fields && fullWidthOf(type, name),
+			label:     fields && (labelOf(type, name) !== false),
+			name
+		}))
 }
 
 export function editComponents<T extends object>(
-	values: readonly MayEntity<T>[], type: Type<T>, field: ComponentCollectionField & { presentation?: typeof SubTable }
+	values: readonly MayEntity<T>[], type: Type<T>, field: ComponentTableField
 ): Promise<string>
 
 export function editComponents<T extends object>(
@@ -107,20 +119,30 @@ export async function editComponents<T extends object>(
 	if (ancestors.includes(type)) return ''
 
 	const fields      = field.presentation === SubFields
-	const appendRow   = escapeHtml(tr(fields ? 'Add' : 'Add row'))
-	const columns     = componentColumns(type, EDIT)
+	const fixed       = field.presentation === SubFixedTable
+	const appendRow   = !fixed && escapeHtml(tr(fields ? 'Add' : 'Add row'))
+	const columns     = componentColumns(type, EDIT, fields)
 	const emptyField  = depends.emptyCollectionField(field.name)
-	const insertAfter = escapeHtml(tr('Insert row after'))
-	const selectRow   = escapeHtml(tr('Select row'))
+	const insertAfter = !fixed && escapeHtml(tr('Insert row after'))
+	const selectRow   = !fixed && escapeHtml(tr('Select row'))
 	const rowToken    = '__itrocks_row_' + field.name.split('.').length + '__'
 	const rows        = await sortedRows(values, type)
 
 	const row = async (value: MayEntity<T>, index: number | string) => {
 		const prefix = field.name + '.' + index
-		const cells  = await Promise.all(columns.map(async ({ name }) => {
+		const cells  = await Promise.all(columns.map(async ({ fullWidth, label, name }) => {
 			const visibility = await visibilityOf<T>(value, name, HTML, EDIT, () => value[name])
 			if (visibility === 'invisible') {
 				return { content: '', editable: false }
+			}
+			const editable = !readOnlyOf(value, name)
+			if (fixed && !editable) {
+				const scope = { container: false, label: false, prefix }
+				return {
+					content:    await formControl(await value[name], value, name, scope),
+					editable,
+					readOnlyId: controlField(value, name, scope).id
+				}
 			}
 			return {
 				collection: field.name,
@@ -128,8 +150,10 @@ export async function editComponents<T extends object>(
 					? await formControl(await value[name], value, name, { prefix })
 					: await renderControl<T>(value, name, prefix),
 				edit:       true,
-				editable:   !readOnlyOf(value, name),
+				editable,
+				fullWidth,
 				index,
+				label,
 				output:     false,
 				property:   (field.property ?? field.name) + '.' + String(name)
 			}
@@ -145,7 +169,7 @@ export async function editComponents<T extends object>(
 			insertAfter,
 			prefix,
 			remove:     fields && escapeHtml(tr('Delete')),
-			selectRow:  selectRow + ' ' + index
+			selectRow:  selectRow && (selectRow + ' ' + index)
 		}
 	}
 
@@ -155,18 +179,19 @@ export async function editComponents<T extends object>(
 		collection:  field.name,
 		columns,
 		emptyField:  { name: escapeHtml(emptyField.name), value: escapeHtml(emptyField.value) },
+		fixed,
 		id:          field.id,
-		insertFirst: escapeHtml(tr('Insert first row')),
+		insertFirst: !fixed && escapeHtml(tr('Insert first row')),
 		readOnly:    false,
 		removeRow:   escapeHtml(tr('Delete 1 row')),
 		removeRows:  escapeHtml(tr('Delete $1 rows', ['%count%'])),
 		removeSpan:  columns.length + 1,
 		rowActions:  escapeHtml(tr('Row actions')),
-		rowToken,
+		rowToken:    !fixed && rowToken,
 		rows:        await Promise.all(rows.map((value, index) => row(value, index + 1))),
 		selectRow,
 		selectRows:  escapeHtml(tr('Select rows')),
-		template:    await templateTypes.run([...ancestors, type], () => row(new type, rowToken))
+		template:    !fixed && await templateTypes.run([...ancestors, type], () => row(new type, rowToken))
 	})
 	return fields
 		? renderFields(template)
@@ -177,7 +202,7 @@ export function outputComponents<T extends object>(
 	values:         readonly MayEntity<T>[],
 	type:           Type<T>,
 	propertyOutput: (object: T, property: keyof T) => Promise<string>,
-	field?:         ComponentCollectionField & { presentation?: typeof SubTable }
+	field?:         ComponentTableField
 ): Promise<string>
 export function outputComponents<T extends object>(
 	values:         readonly MayEntity<T>[],
@@ -192,16 +217,17 @@ export async function outputComponents<T extends object>(
 	field?:         ComponentCollectionField
 ): Promise<string | HtmlResponse>
 {
-	const columns = componentColumns(type, OUTPUT)
 	const fields  = field?.presentation === SubFields
+	const columns = componentColumns(type, OUTPUT, fields)
 	const rows    = await sortedRows(values, type)
 
 	const template = new Template({
 		columns,
+		fixed:    false,
 		readOnly: true,
 		rowToken: false,
 		rows:     await Promise.all(rows.map(async (value, index) => {
-			const cells = await Promise.all(columns.map(async ({ caption, name }) => {
+			const cells = await Promise.all(columns.map(async ({ caption, fullWidth, label, name }) => {
 				const visibility = await visibilityOf<T>(value, name, HTML, OUTPUT, () => value[name])
 				if (visibility === 'invisible') {
 					return { content: '', editable: false }
@@ -212,7 +238,9 @@ export async function outputComponents<T extends object>(
 					content:    await propertyOutput(value, name),
 					edit:       false,
 					editable:   false,
+					fullWidth,
 					index:      index + 1,
+					label,
 					output:     true,
 					property:   field && ((field.property ?? field.name) + '.' + String(name))
 				}

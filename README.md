@@ -23,6 +23,13 @@ Save the parent form to apply the changes. The output view shows the fields with
 ### Table
 
 The default presentation is `SubTable`.
+
+Use `@SubForm(SubFixedTable)` from `@itrocks/property-view` to let users edit a predefined set of rows.
+The table keeps the usual field names, hidden row identifiers and keyboard navigation. It omits the
+blank row, insertion and deletion controls. An empty table submits no entries. The save action must
+still check the submitted identifiers against the collection the user may edit.
+For a read-only property in a fixed table, the `td` itself carries the field ID and `data-read-only`
+and contains the formatted value.
 Each column uses the same control as a regular form, selected from the property's type and decorators.
 When the form opens, rows appear in the order declared by `@Sort` on the component class.
 Click **+** at the bottom right to append a row and focus its first editable field.

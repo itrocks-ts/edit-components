@@ -3,7 +3,7 @@ const test = require('node:test')
 const { controlField, numberControl, textControl } = require('@itrocks/form-controls')
 const { EDIT, HTML, setPropertyTypeTransformer } = require('@itrocks/transformer')
 const { editComponents, outputComponents } = require('@itrocks/edit-components')
-const { SubFields } = require('@itrocks/property-view')
+const { SubFields, SubFixedTable } = require('@itrocks/property-view')
 const { ReadOnly } = require('@itrocks/read-only')
 const { Row } = require('./fixture')
 
@@ -47,6 +47,23 @@ test('renders one-based sorted rows with editable fields, row ids and an empty r
 	assert.deepEqual(rows, [later, first])
 })
 
+test('edits fixed rows with their identifiers and no controls for adding or removing rows', async () => {
+	const field = { caption: 'Lines', id: 'lines', name: 'lines', presentation: SubFixedTable }
+	const rows  = [Object.assign(new Row(), { id: 8, label: 'Line' })]
+	const html  = await editComponents(rows, Row, field)
+	const empty = await editComponents([], Row, field)
+	const view  = await outputComponents(rows, Row, async (row, key) => String(row[key]), field)
+
+	assert.match(html, /id="lines" data-fixed-rows/)
+	assert.match(html, /aria-labelledby="lines-label"/)
+	assert.match(html, /data-component-control[^>]*><input[^>]*name="lines\.1\.label"[^>]*value="Line"/)
+	assert.match(html, /type="hidden" name="lines\.1\.id" value="8"/)
+	assert.doesNotMatch(html, /<template|<button|type="checkbox"|data-row-token|lines\[\]/)
+	assert.doesNotMatch(empty, /<template|<input|<button|data-row-token/)
+	assert.match(view, /data-component-output/)
+	assert.doesNotMatch(view, /<input|data-fixed-rows|data-row-token/)
+})
+
 test('renders columns and an add button for an empty collection', async () => {
 	const html = await editComponents([], Row, { id: 'lines', name: 'lines' })
 	assert.match(html, /<th scope="col">Label<\/th>/i)
@@ -76,6 +93,33 @@ test('renders all sorted sub-fields with one-based names, stable paths and an em
 	assert.doesNotMatch(view.html, /<button|<input|<template/)
 })
 
+test('applies field width and label visibility to individual sub-fields in edit and output views', async () => {
+	const { File }      = require('@itrocks/class-file')
+	const { FullWidth } = require('@itrocks/property-view')
+	const { Label }     = require('@itrocks/property-view')
+	class LayoutRow extends Row {}
+	File(require.resolve('./fixture'))(LayoutRow)
+	FullWidth()(LayoutRow.prototype, 'label')
+	Label('')(LayoutRow.prototype, 'label')
+	Label('Rank')(LayoutRow.prototype, 'order')
+
+	const rows  = [new LayoutRow()]
+	const field = { id: 'lines', name: 'lines', presentation: SubFields }
+	const edit  = await editComponents(rows, LayoutRow, field)
+	const view  = await outputComponents(rows, LayoutRow, async (row, key) => String(row[key]), field)
+
+	for (const { html } of [edit, view]) {
+		assert.match(html, /data-property="lines\.label"[^>]*data-full-width[^>]*data-label="false"/)
+		assert.match(html, /data-property="lines\.order"[^>]*data-label="true"/)
+		assert.doesNotMatch(html, /data-property="lines\.order"[^>]*data-full-width/)
+		assert.match(html, /<label[^>]*>Rank<\/label>/)
+	}
+
+	const table = await editComponents(rows, LayoutRow, { id: 'lines', name: 'lines' })
+	assert.match(table, /<th scope="col">Order<\/th>/i)
+	assert.doesNotMatch(table, /Rank/)
+})
+
 test('renders sorted component values in the same columns without editing controls', async () => {
 	const later = Object.assign(new Row, { label: 'Later', order: 10 })
 	const first = Object.assign(new Row, { label: 'First', order: 2 })
@@ -99,6 +143,11 @@ test('renders read-only component cells without registering them as editable con
 	assert.match(html, /<td\s*><div data-read-only id="lines\.1\.label">Assigned value<\/div><\/td>/)
 	assert.doesNotMatch(html, /name="lines\.[^"]+\.label"/)
 	assert.match(html, /data-component-control\s*><input[^>]*name="lines\.1\.order"/)
+
+	const fixed = await editComponents([row], ReadOnlyRow, { id: 'lines', name: 'lines', presentation: SubFixedTable })
+	assert.match(fixed, /<td\s+data-read-only id="lines\.1\.label"\s*>Assigned value<\/td>/)
+	assert.doesNotMatch(fixed, /<div|name="lines\.1\.label"/)
+	assert.match(fixed, /data-component-control\s*><input[^>]*name="lines\.1\.order"/)
 })
 
 test('omits invisible component columns and omits conditional controls in matching rows', async () => {

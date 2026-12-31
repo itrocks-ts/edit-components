@@ -24,6 +24,12 @@ build<HTMLElement>('li.component-add[data-row-token]', add => {
 	subFields(add)
 })
 
+build<HTMLTableElement>('table.component-table[data-fixed-rows]', table => {
+	if (editors.has(table)) return
+	editors.add(table)
+	tableByElement(table, { plugins: [ComponentControls, TableEdit] })
+})
+
 build<HTMLTableElement>('table.component-table[data-row-token]', table =>
 {
 	if (editors.has(table)) return
